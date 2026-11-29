@@ -252,7 +252,7 @@ export async function adminUserDetail(id: string) {
     byClient.set(n, (byClient.get(n) ?? 0) + c.calls);
   }
   const live = (subs as any[]).find(
-    (s) => ['active', 'trialing', 'past_due'].includes(s.status) && !(s.provider === 'manual' && s.current_period_end && new Date(s.current_period_end).getTime() < Date.now()),
+    (s) => ['active', 'trialing', 'past_due'].includes(s.status) && !((s.provider === 'manual' || s.provider === 'dodo_once') && s.current_period_end && new Date(s.current_period_end).getTime() < Date.now()),
   );
   const plan = PLANS[(live?.plan as PlanId) ?? 'free'] ?? PLANS.free;
   return {
@@ -371,7 +371,7 @@ export async function adminSystem() {
       { name: 'Meta tools service', ok: Boolean(meta), detail: meta ? `${meta.tools.length} tools on 127.0.0.1:${config.metaTools.port}` : 'Not reachable' },
       { name: 'Google Ads login', ok: !config.enableGoogle || googleConfigured(), detail: config.enableGoogle ? (googleConfigured() ? 'Configured' : 'Missing client ID, secret or developer token') : 'Disabled (ENABLE_GOOGLE=false)' },
       { name: 'Google Ads tools service', ok: !config.enableGoogle || Boolean(google), detail: config.enableGoogle ? (google ? `${google.tools.length} tools on 127.0.0.1:${config.googleTools.port}` : 'Not reachable') : 'Disabled' },
-      { name: `Billing (${config.billingProvider === 'revenuecat' ? 'RevenueCat' : 'Paddle'})`, ok: billingConfigured(), detail: billingConfigured() ? (config.billingProvider === 'revenuecat' ? `Purchase link + webhook set${config.revenuecat.allowSandbox ? ' · sandbox purchases accepted' : ''}` : `Paddle ${config.paddle.env}`) : config.billingProvider === 'revenuecat' ? 'Set REVENUECAT_PURCHASE_LINK_TOKEN, REVENUECAT_SECRET_API_KEY and REVENUECAT_WEBHOOK_AUTH' : 'PADDLE_* keys or price IDs missing' },
+      { name: `Billing (${config.billingProvider === 'dodo' ? 'Dodo Payments' : config.billingProvider === 'revenuecat' ? 'RevenueCat' : 'Paddle'})`, ok: billingConfigured(), detail: config.billingProvider === 'dodo' ? (billingConfigured() ? `Dodo ${config.dodo.env}` : 'Set DODO_API_KEY, DODO_WEBHOOK_SECRET and the DODO_PRODUCT_* IDs') : billingConfigured() ? (config.billingProvider === 'revenuecat' ? `Purchase link + webhook set${config.revenuecat.allowSandbox ? ' · sandbox purchases accepted' : ''}` : `Paddle ${config.paddle.env}`) : config.billingProvider === 'revenuecat' ? 'Set REVENUECAT_PURCHASE_LINK_TOKEN, REVENUECAT_SECRET_API_KEY and REVENUECAT_WEBHOOK_AUTH' : 'PADDLE_* keys or price IDs missing' },
       { name: 'Webhooks received', ok: (webhooks?.failed ?? 0) === 0, detail: `${webhooks?.last ? `last ${new Date(webhooks.last).toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'none yet'} · ${webhooks?.failed ?? 0} failed` },
       { name: 'Public URL', ok: config.baseUrl.startsWith('https://'), detail: config.baseUrl },
       { name: 'Environment', ok: true, detail: config.isProd ? 'production' : 'development' },

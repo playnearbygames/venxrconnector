@@ -29,7 +29,7 @@ const LIVE_STATUSES = ['active', 'trialing', 'past_due'];
 export const activeSubscription = (userId: string) =>
   one<Subscription>(
     `select * from subscriptions where user_id = $1 and status = any($2)
-        and (provider <> 'manual' or current_period_end is null or current_period_end > now())
+        and (provider not in ('manual', 'dodo_once') or current_period_end is null or current_period_end > now())
       order by updated_at desc limit 1`,
     [userId, LIVE_STATUSES],
   );

@@ -207,8 +207,11 @@ export function callDetailPage(c: CallDetail, back: string, admin = false) {
 // ---------------- Billing ----------------
 export function billingPage(p: { plan: Plan; sub: Subscription | null; used: number; billingReady: boolean; email: string }) {
   // A cancelled subscription no longer grants a plan: show it as history, not as the current plan.
-  const s = p.sub && p.sub.status !== 'canceled' ? p.sub : null;
-  const ended = p.sub && p.sub.status === 'canceled' ? p.sub : null;
+  // A one-time pass past its end date is over too, even though its status stays 'active'.
+  const over = (x: Subscription) =>
+    x.status === 'canceled' || (x.provider === 'dodo_once' && Boolean(x.current_period_end) && new Date(x.current_period_end!).getTime() <= Date.now());
+  const s = p.sub && !over(p.sub) ? p.sub : null;
+  const ended = p.sub && over(p.sub) ? p.sub : null;
   const statusText: Record<string, string> = { active: 'Active', trialing: 'Trial', past_due: 'Payment failed', paused: 'Paused' };
   const periodLine = (x: Subscription) =>
     x.current_period_end ? ` · ${x.cancel_at_period_end ? 'ends' : 'renews'} ${fmtDate(x.current_period_end)}` : '';
@@ -222,7 +225,7 @@ export function billingPage(p: { plan: Plan; sub: Subscription | null; used: num
             <a class="btn btn-ghost" href="/pricing">Change plan</a>
           </div>
         </div>
-        <p class="small faint" style="margin-top:14px">Update your card, download invoices, or cancel in the Paddle billing portal. Paddle is our Merchant of Record and appears on your statement.</p>
+        <p class="small faint" style="margin-top:14px">${s.provider === 'dodo_once' ? 'Paid once: this plan does not renew. Buy it again on the pricing page to extend it. Receipts are in the' : 'Update your card, download invoices, or cancel in the'} ${esc(config.company.paymentProcessor)} billing portal. ${esc(config.company.paymentProcessor)} is our Merchant of Record and appears on your statement.</p>
       </div>`
     : ended
       ? `<div class="card card-pad">

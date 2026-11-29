@@ -99,18 +99,43 @@ export const config = {
     /** Accept SANDBOX purchases (test mode). Defaults to on outside production. */
     allowSandbox: process.env.REVENUECAT_ALLOW_SANDBOX ? process.env.REVENUECAT_ALLOW_SANDBOX === 'true' : process.env.NODE_ENV !== 'production',
   },
-  /** Which billing integration the site uses: revenuecat or paddle (direct). */
-  billingProvider: (process.env.BILLING_PROVIDER === 'paddle'
-    ? 'paddle'
-    : process.env.BILLING_PROVIDER === 'revenuecat' || process.env.REVENUECAT_PURCHASE_LINK_TOKEN
-      ? 'revenuecat'
-      : 'paddle') as 'revenuecat' | 'paddle',
+  /**
+   * Dodo Payments (Merchant of Record, works for Indian individuals). Product IDs per plan come from
+   * DODO_PRODUCT_<PLAN>_<MONTH|YEAR> (see plans.ts).
+   */
+  dodo: {
+    env: (process.env.DODO_ENV === 'live_mode' ? 'live_mode' : 'test_mode') as 'live_mode' | 'test_mode',
+    apiKey: process.env.DODO_API_KEY ?? '',
+    webhookSecret: process.env.DODO_WEBHOOK_SECRET ?? '',
+    /**
+     * One-time mode: a single one-time product with "Pay What You Want" on (minimum price = cheapest plan).
+     * Each checkout charges the plan's price once for 1 month / 1 year; nothing renews. When empty, the
+     * DODO_PRODUCT_<PLAN>_<INTERVAL> subscription products are used instead.
+     */
+    oneTimeProductId: process.env.DODO_ONE_TIME_PRODUCT_ID ?? '',
+    get apiBase() {
+      return this.env === 'live_mode' ? 'https://live.dodopayments.com' : 'https://test.dodopayments.com';
+    },
+  },
+  /** Which billing integration the site uses: dodo, revenuecat or paddle (direct). */
+  billingProvider: (process.env.BILLING_PROVIDER === 'dodo'
+    ? 'dodo'
+    : process.env.BILLING_PROVIDER === 'paddle'
+      ? 'paddle'
+      : process.env.BILLING_PROVIDER === 'revenuecat' || process.env.REVENUECAT_PURCHASE_LINK_TOKEN
+        ? 'revenuecat'
+        : 'paddle') as 'dodo' | 'revenuecat' | 'paddle',
   /** Public company details shown on the website and legal pages. */
   company: {
     name: process.env.COMPANY_NAME || 'venxr',
     legalName: process.env.COMPANY_LEGAL_NAME || 'venxr',
     supportEmail: process.env.SUPPORT_EMAIL || 'support@venxr.com',
     address: process.env.COMPANY_ADDRESS || '',
+    phone: process.env.COMPANY_PHONE || '',
+    /** Payment processor named in the legal pages and FAQ (e.g. "Paddle", "Dodo Payments"). */
+    paymentProcessor:
+      process.env.PAYMENT_PROCESSOR ||
+      (process.env.BILLING_PROVIDER === 'dodo' ? 'Dodo Payments' : process.env.BILLING_PROVIDER === 'revenuecat' ? 'RevenueCat' : 'Paddle'),
   },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',

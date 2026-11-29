@@ -106,8 +106,8 @@ const footer = () => `<footer class="site-footer"><div class="container footer-g
   <div><a class="brand" href="/">${LOGO}<span>${esc(BRAND)}</span></a>
     <p class="small muted" style="margin-top:14px;max-width:300px">The MCP server for Meta Ads and Google Ads. Use your ad accounts from Claude, ChatGPT, Cursor and any MCP client.</p></div>
   <div><b>Product</b><a href="/#product">Features</a><a href="/#quickstart">Quickstart</a><a href="/pricing">Pricing</a><a href="/docs">Setup guides</a><a href="/docs#tools">Tool list</a></div>
-  <div><b>Company</b><a href="/security">Security</a><a href="mailto:${esc(process.env.SUPPORT_EMAIL || 'support@venxr.com')}">Contact</a></div>
-  <div><b>Legal</b><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a><a href="/refunds">Refund policy</a><a href="/data-deletion">Data deletion</a></div>
+  <div><b>Company</b><a href="/security">Security</a><a href="/contact">Contact us</a></div>
+  <div><b>Legal</b><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a><a href="/refunds">Cancellation &amp; refunds</a><a href="/data-deletion">Data deletion</a></div>
 </div><div class="container footer-base"><span>© ${new Date().getFullYear()} ${esc(BRAND)}. All prices in USD.</span><span>Not affiliated with Meta Platforms, Inc. or Google LLC.</span></div></footer>`;
 
 export function layout(title: string, body: string, opts: LayoutOpts = {}) {

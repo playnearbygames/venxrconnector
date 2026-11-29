@@ -45,7 +45,7 @@ async function main() {
     console.log(`${config.company.name} Ads MCP listening on ${config.baseUrl} (port ${config.port})`);
     console.log(`  Meta: ${metaConfigured() ? 'configured' : 'NOT configured'} | Google Ads: ${config.enableGoogle ? (googleConfigured() ? 'configured' : 'enabled but NOT configured') : 'disabled'}`);
     console.log(`  Tools: meta ${metaToolkitEnabled() ? 'full toolkit' : 'built-in only'} | google ${config.enableGoogle && googleToolkitEnabled() ? 'full toolkit' : 'built-in only'}`);
-    console.log(`  Billing: ${config.billingProvider === 'revenuecat' ? 'RevenueCat' : `Paddle (${config.paddle.env})`} · ${billingConfigured() ? 'ready' : `NOT configured (set ${config.billingProvider === 'revenuecat' ? 'REVENUECAT_*' : 'PADDLE_*'} in .env)`}`);
+    console.log(`  Billing: ${config.billingProvider === 'dodo' ? `Dodo Payments (${config.dodo.env})` : config.billingProvider === 'revenuecat' ? 'RevenueCat' : `Paddle (${config.paddle.env})`} · ${billingConfigured() ? 'ready' : `NOT configured (set ${({ dodo: 'DODO_*', revenuecat: 'REVENUECAT_*', paddle: 'PADDLE_*' })[config.billingProvider]} in .env)`}`);
     console.log(`  MCP server URL (OAuth): ${config.baseUrl}/mcp`);
     startToolHelpers().catch((err) => console.error('[tools] start failed', err));
   });

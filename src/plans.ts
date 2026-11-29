@@ -98,10 +98,28 @@ export function planForEntitlements(ids: string[]): PlanId | null {
   return null;
 }
 
+// ---------------- Dodo Payments mapping ----------------
+// Create one subscription product per plan and interval in the Dodo dashboard and put their IDs in env.
+
+/** Dodo product ID for a plan + interval, from env, e.g. DODO_PRODUCT_PRO_YEAR. */
+export const dodoProductFor = (plan: PlanId, interval: Interval) =>
+  process.env[`DODO_PRODUCT_${plan.toUpperCase()}_${interval.toUpperCase()}`] ?? '';
+
+/** Reverse lookup used by the webhook: which plan + interval is this Dodo product? */
+export function planForDodoProduct(productId: string): { plan: PlanId; interval: Interval } | null {
+  for (const plan of PAID_PLANS)
+    for (const interval of ['month', 'year'] as Interval[]) if (productId && dodoProductFor(plan, interval) === productId) return { plan, interval };
+  return null;
+}
+
+const dodoConfigured = () =>
+  Boolean(config.dodo.apiKey && config.dodo.webhookSecret && (config.dodo.oneTimeProductId || PAID_PLANS.every((p) => dodoProductFor(p, 'month'))));
+
 const paddleConfigured = () =>
   Boolean(config.paddle.apiKey && config.paddle.clientToken && config.paddle.webhookSecret && PAID_PLANS.every((p) => priceIdFor(p, 'month')));
 const revenuecatConfigured = () =>
   Boolean(config.revenuecat.purchaseLinkToken && config.revenuecat.secretKey && (config.revenuecat.webhookAuth || config.revenuecat.webhookSigningSecret));
 
 /** True when checkout can take money with the selected billing provider. */
-export const billingConfigured = () => (config.billingProvider === 'revenuecat' ? revenuecatConfigured() : paddleConfigured());
+export const billingConfigured = () =>
+  config.billingProvider === 'dodo' ? dodoConfigured() : config.billingProvider === 'revenuecat' ? revenuecatConfigured() : paddleConfigured();

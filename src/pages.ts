@@ -8,6 +8,9 @@ import { DEMO_JS, demoHtml } from './demo.js';
 
 const BRAND = config.company.name;
 const SUPPORT = config.company.supportEmail;
+const PROCESSOR = esc(config.company.paymentProcessor);
+/** Dodo one-time mode: plans are bought for a period and never renew. */
+const ONE_TIME = config.billingProvider === 'dodo' && Boolean(config.dodo.oneTimeProductId);
 /** The public server URL (production domain), shown on the website, docs and demo. */
 const mcpUrl = () => `${config.publicUrl}/mcp`;
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -259,7 +262,11 @@ function planCards(ctx: PricingCtx) {
 function planCard(pl: Plan, ctx: PricingCtx) {
   const price = (iv: Interval) => (pl.monthly === 0 ? 0 : iv === 'year' ? Math.round(pl.yearly / 12) : pl.monthly);
   const note = (iv: Interval) =>
-    pl.monthly === 0 ? 'Free forever' : iv === 'year' ? `${usd(pl.yearly)} billed yearly` : 'Billed monthly';
+    pl.monthly === 0
+      ? 'Free forever'
+      : ONE_TIME
+        ? iv === 'year' ? `${usd(pl.yearly)} once · 12 months, no auto-renewal` : 'Paid once · 1 month, no auto-renewal'
+        : iv === 'year' ? `${usd(pl.yearly)} billed yearly` : 'Billed monthly';
   const current = ctx.currentPlan === pl.id;
   let cta: string;
   if (ctx.compact) cta = `<a class="btn ${pl.highlight ? '' : 'btn-ghost'} btn-block" href="${pl.id === 'free' ? '/signup' : '/pricing'}">${pl.id === 'free' ? 'Start free' : `Choose ${pl.name}`}</a>`;
@@ -282,7 +289,7 @@ export function pricingPage(p: {
   currentPlan: PlanId | null;
   billingReady: boolean;
   paddle: { env: string; clientToken: string };
-  provider: 'revenuecat' | 'paddle';
+  provider: 'dodo' | 'revenuecat' | 'paddle';
   prices: Record<string, string>; // "pro_month" → Paddle price id
   preselect?: string;
 }) {
@@ -303,6 +310,7 @@ export function pricingPage(p: {
     userId: p.user?.id ?? null,
     ready: p.billingReady,
     provider: p.provider,
+    oneTime: ONE_TIME,
     env: p.paddle.env,
     token: p.paddle.clientToken,
     prices: p.prices,
@@ -326,7 +334,7 @@ export function pricingPage(p: {
     <div><h3 style="font-size:18px">Enterprise</h3><p class="muted small" style="margin-top:4px">Unlimited accounts, custom call volume, SSO, DPA, invoicing and a dedicated contact.</p></div>
     <a class="btn btn-ghost" href="mailto:${esc(SUPPORT)}?subject=${encodeURIComponent(`${BRAND} Enterprise`)}">Talk to us</a>
   </div>
-  ${p.billingReady ? '' : `<div class="note" style="margin-top:18px">${icon('alert')}<span>Checkout isn't configured on this server yet (Paddle keys and price IDs missing). Plans are shown for reference.</span></div>`}
+  ${p.billingReady ? '' : `<div class="note" style="margin-top:18px">${icon('alert')}<span>Checkout isn't configured on this server yet. Plans are shown for reference.</span></div>`}
 
   <h2 style="font-size:30px;letter-spacing:-.03em;margin:88px 0 20px;text-align:center">Compare plans</h2>
   <div class="card table-wrap"><table class="compare">
@@ -336,9 +344,11 @@ export function pricingPage(p: {
 
   <h2 style="font-size:30px;letter-spacing:-.03em;margin:88px 0 24px;text-align:center">Billing questions</h2>
   ${faq([
-    ['Who processes payments?', 'Paddle, our reseller and Merchant of Record, handles checkout, invoices and sales tax / VAT. Your card details never reach our servers.'],
+    ['Who processes payments?', `${PROCESSOR}, our reseller and Merchant of Record, handles checkout, invoices and sales tax / VAT. Your card details never reach our servers.`],
     ['What happens when I hit my monthly limit?', 'Your AI gets a clear message that the limit was reached, and nothing else runs until the next month or until you upgrade. Upgrades apply immediately.'],
-    ['Can I change plans?', 'Yes, any time. Upgrades and downgrades are prorated automatically.'],
+    ONE_TIME
+      ? ['How does payment work?', 'You pay once for 1 month or 12 months of a plan. Nothing renews automatically: when the period ends you move to the Free plan until you buy again. Buying the same plan again extends it; buying a different plan switches to it right away.']
+      : ['Can I change plans?', 'Yes, any time. Upgrades and downgrades are prorated automatically.'],
     ['Do you offer refunds?', 'New subscriptions can be refunded within 14 days if the service did not work for you. See our <a href="/refunds">refund policy</a>.'],
     ['Is there a free trial?', 'The Free plan is free forever with 50 calls a month, so you can try everything before paying.'],
   ])}
@@ -362,7 +372,7 @@ export function pricingPage(p: {
   async function checkout(plan) {
     if (!D.loggedIn) { location.href = '/signup?next=' + encodeURIComponent('/pricing?plan=' + plan + '&interval=' + interval); return; }
     if (!D.ready) { alert('Checkout is not configured yet. Please contact support.'); return; }
-    if (D.provider === 'revenuecat' && (!D.current || D.current === 'free')) {
+    if (D.oneTime || ((D.provider === 'revenuecat' || D.provider === 'dodo') && (!D.current || D.current === 'free'))) {
       location.href = '/billing/checkout?plan=' + encodeURIComponent(plan) + '&interval=' + interval; return;
     }
     if (D.current && D.current !== 'free') {
@@ -488,7 +498,7 @@ export const securityPage = () => `<div class="container doc" style="grid-templa
   <ul><li>Every tool call is logged with its arguments, a truncated response and the upstream API calls, with secrets redacted, so you can audit exactly what happened.</li></ul>
   <h2>Infrastructure</h2>
   <ul><li>All traffic uses TLS. Tool services run on a private network interface and are not reachable from the internet.</li>
-    <li>Payments are handled by Paddle; card data never touches our servers.</li></ul>
+    <li>Payments are handled by ${PROCESSOR}; card data never touches our servers.</li></ul>
   <h2>Data</h2>
   <ul><li>We don't sell your data or use it to train AI models.</li>
     <li>You can delete your account and all associated data from the billing page, or ask us at <a href="mailto:${esc(SUPPORT)}">${esc(SUPPORT)}</a>.</li></ul>
@@ -514,14 +524,14 @@ export const privacyPage = () =>
   <ul><li><b>Account data:</b> your email address and a hashed password.</li>
     <li><b>Connected platform data:</b> when you connect Meta or Google Ads, we receive an access token (and for Google a refresh token), your platform user ID and name or email, and the list of ad accounts you granted. We access ad account data only when your AI client calls a tool.</li>
     <li><b>Usage data:</b> for each tool call, the tool name, arguments, a truncated response, the platform API requests made, duration, outcome, and the AI client's name and user agent.</li>
-    <li><b>Billing data:</b> Paddle processes payments as Merchant of Record. We receive your plan, subscription status and Paddle customer ID, not card details.</li></ul>
+    <li><b>Billing data:</b> ${PROCESSOR} processes payments as Merchant of Record. We receive your plan, subscription status and ${PROCESSOR} customer ID, not card details.</li></ul>
   <h2>How we use it</h2>
   <ul><li>To provide the Service: run the tools your AI client requests against the ad accounts you enabled.</li>
     <li>To show you your call log and usage, enforce plan limits, and bill you.</li>
     <li>To secure the Service, debug problems and respond to support requests.</li></ul>
   <p>We do not sell personal data, use it for advertising, or use it to train AI models. Data obtained through Meta and Google APIs is used only to provide the features you request, in line with the Meta Platform Terms and the Google API Services User Data Policy, including its Limited Use requirements.</p>
   <h2>Sharing</h2>
-  <p>We share data only with service providers that help run the Service (hosting, database, Paddle for payments), with Meta and Google when executing your requests, and when required by law. Tool results are returned to the AI client you connected, which processes them under its own privacy policy.</p>
+  <p>We share data only with service providers that help run the Service (hosting, database, ${PROCESSOR} for payments), with Meta and Google when executing your requests, and when required by law. Tool results are returned to the AI client you connected, which processes them under its own privacy policy.</p>
   <h2>Retention</h2>
   <p>Call logs are kept for your plan's retention period (7 days to 1 year) and deleted after at most 400 days. Platform tokens are deleted when you disconnect. Account data is deleted when you delete your account.</p>
   <h2>Your rights</h2>
@@ -540,7 +550,7 @@ export const termsPage = () =>
   <h2>Your account</h2>
   <p>Keep your credentials and private MCP link secret. You must have authority to manage the ad accounts you connect and must comply with the Meta and Google advertising policies.</p>
   <h2>Plans and payment</h2>
-  <p>Paid plans are billed in advance, monthly or yearly, in US dollars. Our order process is conducted by our online reseller Paddle.com, which is the Merchant of Record for all orders and handles billing, taxes and refunds. Subscriptions renew automatically until cancelled. Plan limits (tool calls per month, ad accounts) are described on the <a href="/pricing">pricing page</a>. Refunds follow our <a href="/refunds">refund policy</a>.</p>
+  <p>Paid plans are billed in advance, monthly or yearly, in US dollars. Our order process is conducted by our online reseller ${PROCESSOR}, which is the Merchant of Record for all orders and handles billing, taxes and refunds. Subscriptions renew automatically until cancelled. Plan limits (tool calls per month, ad accounts) are described on the <a href="/pricing">pricing page</a>. Refunds follow our <a href="/refunds">refund policy</a>.</p>
   <h2>Acceptable use</h2>
   <p>Do not use the Service to break the law, violate platform policies, attempt to access accounts you are not authorised for, overload or reverse-engineer the Service, or resell it without our permission.</p>
   <h2>Availability</h2>
@@ -555,13 +565,32 @@ export const termsPage = () =>
 
 export const refundsPage = () =>
   legalShell(
-    'Refund policy',
+    'Cancellation &amp; refund policy',
     UPDATED,
-    `<p>Payments are processed by Paddle, our Merchant of Record.</p>
+    `<p>Payments are processed by ${PROCESSOR}, our Merchant of Record.</p>
+  <h2>Cancellation</h2>
+  <p>You can cancel a subscription at any time from the <a href="/dashboard/billing">billing page</a>. You keep access until the end of the period you paid for, and you are not charged again.</p>
+  <h2>Refunds</h2>
   <ul><li><b>14-day guarantee:</b> if the Service doesn't work for you, request a full refund of your first payment for a new subscription within 14 days.</li>
     <li><b>Renewals:</b> renewal payments are not refunded, but you can cancel at any time and keep access until the end of the paid period.</li>
     <li><b>Downgrades:</b> plan changes are prorated automatically.</li></ul>
-  <p>To request a refund, email <a href="mailto:${esc(SUPPORT)}">${esc(SUPPORT)}</a> from your account email, or contact Paddle through the link on your receipt.</p>`,
+  <p>To request a refund, email <a href="mailto:${esc(SUPPORT)}">${esc(SUPPORT)}</a> from your account email, or contact ${PROCESSOR} through the link on your receipt. Approved refunds go back to the original payment method within 5–10 business days.</p>
+  <h2>Service delivery</h2>
+  <p>${esc(BRAND)} is an online software service. Nothing is shipped physically. Your plan is active immediately after payment, and you can use it from your dashboard and your AI client straight away. If access isn't active within 1 hour of payment, email <a href="mailto:${esc(SUPPORT)}">${esc(SUPPORT)}</a>.</p>`,
+  );
+
+export const contactPage = () =>
+  legalShell(
+    'Contact us',
+    UPDATED,
+    `<p>Questions about ${esc(BRAND)}, your account, billing or a refund? We're happy to help.</p>
+  <h2>Email</h2>
+  <p><a href="mailto:${esc(SUPPORT)}">${esc(SUPPORT)}</a>. We reply within 1–2 business days.</p>
+  ${config.company.phone ? `<h2>Phone</h2><p><a href="tel:${esc(config.company.phone.replace(/\s+/g, ''))}">${esc(config.company.phone)}</a></p>` : ''}
+  <h2>Business details</h2>
+  <p>${esc(config.company.legalName)}${config.company.address ? `<br>${esc(config.company.address)}` : ''}</p>
+  <h2>Helpful links</h2>
+  <ul><li><a href="/pricing">Pricing</a></li><li><a href="/refunds">Cancellation &amp; refund policy</a></li><li><a href="/terms">Terms of service</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/data-deletion">Delete your data</a></li></ul>`,
   );
 
 export const dataDeletionPage = (code?: string, status?: string) =>

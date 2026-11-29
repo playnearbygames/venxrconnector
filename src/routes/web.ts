@@ -39,6 +39,7 @@ import { adminApps, adminBilling, adminConnections, adminOverview, adminSystem, 
 import { type AdminTab, type UserFilters, adminAppsPage, adminBillingPage, adminConnectionsPage, adminOverviewPage, adminShell, adminSystemPage, adminUsagePage, adminUserPage, adminUsersPage } from '../adminPages.js';
 import { isPalette } from '../theme.js';
 import { RevenueCatError, handleRevenueCatEvent, managementUrl, purchaseLink, syncCustomer, verifyRevenueCatWebhook } from '../revenuecat.js';
+import { createDodoCheckout, dodoChangePlan, dodoOneTime, dodoPortalUrl, handleDodoEvent, verifyDodoWebhook } from '../dodo.js';
 import { ACTION_LABEL, ActionError, type AdminAction, actionsForUser, recentAdminActions, runAdminAction } from '../adminActions.js';
 import {
   consentPage,
@@ -47,6 +48,7 @@ import {
   homePage,
   paddleHead,
   pricingPage,
+  contactPage,
   privacyPage,
   refundsPage,
   securityPage,
@@ -168,7 +170,8 @@ export function webRouter() {
   r.get('/security', (req, res) => render(res, req, `Security · ${BRAND}`, securityPage(), 'security', { site: true }));
   r.get('/privacy', (req, res) => render(res, req, `Privacy policy · ${BRAND}`, privacyPage(), undefined, { site: true }));
   r.get('/terms', (req, res) => render(res, req, `Terms of service · ${BRAND}`, termsPage(), undefined, { site: true }));
-  r.get('/refunds', (req, res) => render(res, req, `Refund policy · ${BRAND}`, refundsPage(), undefined, { site: true }));
+  r.get('/refunds', (req, res) => render(res, req, `Cancellation & refund policy · ${BRAND}`, refundsPage(), undefined, { site: true }));
+  r.get('/contact', (req, res) => render(res, req, `Contact · ${BRAND}`, contactPage(), undefined, { site: true }));
   r.get('/data-deletion', async (req, res) => {
     const code = typeof req.query.code === 'string' ? req.query.code : undefined;
     const found = code ? (await query('select status from deletion_requests where confirmation_code = $1', [code]))[0] : null;
@@ -360,12 +363,14 @@ export function webRouter() {
     const user = currentUser(res);
     const plan = String(req.query.plan) as PlanId;
     const interval = (req.query.interval === 'year' ? 'year' : 'month') as Interval;
-    if (config.billingProvider !== 'revenuecat' || !billingConfigured()) return res.redirect('/pricing?err=' + encodeURIComponent('Checkout is not configured yet.'));
+    if (config.billingProvider === 'paddle' || !billingConfigured()) return res.redirect('/pricing?err=' + encodeURIComponent('Checkout is not configured yet.'));
     if (!PAID_PLANS.includes(plan)) return res.redirect('/pricing');
-    // Already paying: plan changes happen in the billing portal, not with a second subscription.
+    // Already paying: plan changes go through /billing/change or the billing portal, never a second subscription.
     const current = await activeSubscription(user.id);
-    if (current && current.provider === 'revenuecat') return res.redirect(`/dashboard/billing?err=${encodeURIComponent('You already have a subscription. Use "Manage billing" to change plans.')}`);
+    if (current && (current.provider === 'revenuecat' || (current.provider === 'dodo' && !dodoOneTime())))
+      return res.redirect(`/dashboard/billing?err=${encodeURIComponent('You already have a subscription. Use "Change plan" or "Manage billing" instead.')}`);
     try {
+      if (config.billingProvider === 'dodo') return res.redirect(await createDodoCheckout(user, plan, interval));
       res.redirect(purchaseLink(user.id, user.email, plan, interval));
     } catch (err) {
       res.redirect('/pricing?err=' + encodeURIComponent((err as Error).message));
@@ -383,6 +388,7 @@ export function webRouter() {
         return res.redirect(url);
       }
       if (sub.provider === 'manual') return res.redirect('/dashboard/billing?msg=' + encodeURIComponent('Your plan was granted by the venxr team, so there is nothing to manage or pay.'));
+      if (sub.provider === 'dodo' || sub.provider === 'dodo_once') return res.redirect(await dodoPortalUrl(sub));
       res.redirect(await customerPortalUrl(sub));
     } catch (err) {
       res.redirect('/dashboard/billing?err=' + encodeURIComponent((err as Error).message));
@@ -397,7 +403,17 @@ export function webRouter() {
       const url = await managementUrl(currentUser(res).id).catch(() => null);
       return res.redirect(url ?? '/dashboard/billing?err=' + encodeURIComponent('Use "Manage billing" to change your plan.'));
     }
-    if (sub?.provider === 'manual') return res.redirect(`/billing/checkout?plan=${encodeURIComponent(plan)}&interval=${interval}`);
+    if (sub?.provider === 'manual' || sub?.provider === 'dodo_once' || (config.billingProvider === 'dodo' && dodoOneTime()))
+      return res.redirect(`/billing/checkout?plan=${encodeURIComponent(plan)}&interval=${interval}`);
+    if (sub?.provider === 'dodo') {
+      if (!PAID_PLANS.includes(plan)) return res.redirect('/pricing?err=' + encodeURIComponent('Pick a paid plan to switch to.'));
+      try {
+        await dodoChangePlan(sub, plan, interval);
+        return res.redirect('/dashboard/billing?msg=' + encodeURIComponent(`Switched to ${PLANS[plan].name}. The change is prorated.`));
+      } catch (err) {
+        return res.redirect('/dashboard/billing?err=' + encodeURIComponent((err as Error).message));
+      }
+    }
     const priceId = PAID_PLANS.includes(plan) ? priceIdFor(plan, interval) : '';
     if (!sub || !priceId) return res.redirect('/pricing?err=' + encodeURIComponent('Pick a paid plan to switch to.'));
     try {
@@ -526,6 +542,7 @@ export function webRouter() {
 /**
  * Routes that need the raw request body (signature checks). Mounted before any body parser.
  *   POST /webhooks/paddle       Paddle Billing notifications
+ *   POST /webhooks/dodo         Dodo Payments notifications (Standard Webhooks)
  *   POST /meta/data-deletion    Meta "Data Deletion Request Callback" (signed_request)
  */
 export function webhookRouter() {
@@ -542,6 +559,22 @@ export function webhookRouter() {
     } catch (err) {
       console.error('[paddle] webhook failed', err);
       res.status(500).json({ error: 'processing failed' }); // Paddle retries
+    }
+  });
+
+  r.post('/webhooks/dodo', express.raw({ type: '*/*', limit: '1mb' }), async (req, res) => {
+    const raw = req.body as Buffer;
+    const h = { id: req.get('webhook-id'), timestamp: req.get('webhook-timestamp'), signature: req.get('webhook-signature') };
+    if (!Buffer.isBuffer(raw) || !verifyDodoWebhook(raw, h)) return res.status(401).json({ error: 'bad signature' });
+    try {
+      const evt = JSON.parse(raw.toString('utf8'));
+      const fresh = await handleDodoEvent(h.id!, evt);
+      console.log(`[dodo] ${evt.type} ${h.id}${fresh ? '' : ' (duplicate)'}`);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[dodo] webhook failed', err);
+      // 4xx for bad payloads (no retry), 5xx for our failures (Dodo retries).
+      res.status(err instanceof SyntaxError ? 400 : 500).json({ error: 'processing failed' });
     }
   });
 

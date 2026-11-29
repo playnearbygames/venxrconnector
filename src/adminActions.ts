@@ -142,8 +142,8 @@ export async function runAdminAction(admin: User, targetId: string, action: Admi
       case 'delete_user': {
         if ((input.confirm ?? '').trim().toLowerCase() !== target.email.toLowerCase())
           throw new ActionError('Type the user’s email exactly to confirm the deletion.');
-        const paid = await q(`select 1 from subscriptions where user_id = $1 and provider in ('paddle', 'revenuecat') and status in ('active','trialing','past_due') and not cancel_at_period_end`, [target.id]);
-        if (paid.rowCount) throw new ActionError('This user has an active paid subscription. Cancel it in Paddle or RevenueCat first, then delete the account.');
+        const paid = await q(`select 1 from subscriptions where user_id = $1 and provider in ('paddle', 'revenuecat', 'dodo') and status in ('active','trialing','past_due') and not cancel_at_period_end`, [target.id]);
+        if (paid.rowCount) throw new ActionError('This user has an active paid subscription. Cancel it in Dodo, Paddle or RevenueCat first, then delete the account.');
         details = { email: target.email };
         message = `Deleted ${target.email} and all their data.`;
         break; // the delete itself runs after the audit row is written
