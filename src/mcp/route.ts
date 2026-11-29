@@ -43,7 +43,8 @@ export function mcpRouter() {
     }
   }
 
-  const json = express.json({ limit: '1mb' });
+  // Large enough for meta_upload_ad_image_bytes / meta_upload_ad_video_bytes (base64 in the arguments).
+  const json = express.json({ limit: '50mb' });
   router.post('/mcp/:token', json, (req, res) => handle(req, res, String(req.params.token)));
   router.post('/mcp', json, (req, res) => handle(req, res, req.get('authorization')?.replace(/^Bearer\s+/i, '')));
 

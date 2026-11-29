@@ -13,19 +13,53 @@ AI client (Claude / ChatGPT / Gemini / Cursor) ──POST──► /mcp/vxr_xxx 
 
 ## Tools
 
-**Current focus: Meta only.**
-The MCP server exposes a single tool, and the website only offers Meta.
-The Google Ads integration is already built but switched off. Set `ENABLE_GOOGLE=true` to turn it on.
+### Meta tools (86 tools, in `meta_tools/`)
+
+The Meta tools are a Python copy of the company Meta MCP service (`venxr_backend-meta_mcp_service`).
+They cover accounts, campaigns, ad sets, ads, creatives, insights, targeting search, audiences, pages and lead forms, **plus create/update tools**.
+The write tools create and edit campaigns, ad sets, ads, creatives and budgets, upload images and videos, and set up A/B tests.
+
+```
+AI client ──► /mcp/vxr_xxx (this app: checks the link, loads the user's encrypted Meta token, records the call)
+          ──► meta_tools helper on 127.0.0.1:8811 (header X-META-TOKEN) ──► Meta Graph API
+```
+
+**There's nothing to configure.** The app starts `meta_tools/server.py` itself when it boots. It only listens on `127.0.0.1`, so it can't be reached from outside the machine.
+
+Changes from the company copy:
+- the account-access guard (`account_access/`) and Redis were removed;
+- the listening host and port come from the app.
+
+Bug fixes in `platforms/meta.py`. These tools fail in the company copy; send the fixes upstream:
+- **`meta_search_behaviors`:** it used Graph `type=behaviors`. It now uses `type=adTargetingCategory&class=behaviors`.
+- **`meta_search_targeting`:** friendly types like `interests` are now mapped to Graph's types (`adinterest`, `adgeolocation`, the `adTargetingCategory` classes, and so on).
+- **`meta_get_custom_audience`:** it no longer requests the retired `subscription_status` field.
+- **`meta_get_post_insights`:** it now asks for each metric separately, so one retired metric no longer fails the whole call. Retired ones are listed in `unsupported_metrics`.
+
+How calls are handled:
+- **Read vs change.** Each tool gets a `readOnlyHint` / `destructiveHint` from its name, so Claude and ChatGPT ask the user before running a create or update.
+- **Responses.** The internal `_upstream_calls` trace is removed from results.
+- **Dead tokens.** If Meta rejects the token (codes 102/190/463/467), the connection is marked **Needs reconnect**.
+- **Account access.** Which ad accounts the AI can use is decided in Meta's login dialog: the token only reaches what the user shared there.
+- **Fallback.** If the helper can't start or crashes, the built-in `meta_get_campaigns` below is offered instead.
+- **Permissions.** The write tools need `ads_management`, and the page tools need the `pages_*` permissions, in `META_SCOPES` or your `META_CONFIG_ID` configuration.
+
+One-time setup (needs Python 3.11+): `npm run setup:meta-tools`. It creates `.venv-meta-mcp` and installs `meta_tools/requirements.txt`.
+The Dockerfile does this for you.
+
+To pick up fixes from the company repo, copy its `server.py`, `platforms/`, `validators.py`, `healing.py`, `upstream_trace.py` and `constants/` again.
+Then remove the guard from `server.py` again: the `account_access` imports, the `_request_user_id` lines, `_selective_ad_accounts` and the `account_access.install(...)` block.
+
+### Built-in tools
 
 | Tool | Status | What it does |
 |---|---|---|
-| `meta_get_campaigns` | **Live** | All campaigns across every Meta ad account the user can access, grouped by account. Optional filters: `ad_account_id`, `effective_status`, `max_accounts`, `max_campaigns_per_account`. |
-| `google_ads_get_campaigns` | On when `ENABLE_GOOGLE=true` | All campaigns across every Google Ads account the user can access. This includes client accounts under manager (MCC) accounts, which are found automatically. |
+| `meta_get_campaigns` (built-in) | Only when the meta_tools helper isn't running | All campaigns across every Meta ad account the user can access, grouped by account. Optional filters: `ad_account_id`, `effective_status`, `max_accounts`, `max_campaigns_per_account`. Read-only. |
+| `google_ads_get_campaigns` | On when `ENABLE_GOOGLE=true` | All campaigns across every Google Ads account the user can access. This includes client accounts under manager (MCC) accounts, which are found automatically. Read-only. |
 
-When a user connects Meta, the app also saves the list of ad accounts they shared, so the dashboard can show exactly what the AI can read.
+When a user connects Meta, the app also saves the list of ad accounts they shared, so the dashboard can show exactly what the AI can use.
 They can update that list with **Refresh accounts**.
 
-Both tools are read-only.
 If a platform isn't connected, or its token has expired or been revoked, the tool returns a clear message telling the user to (re)connect on the dashboard.
 
 ## Stack
@@ -66,6 +100,7 @@ Skip this step for the Meta-only launch. To enable Google later, set `ENABLE_GOO
 ```bash
 cp .env.example .env      # fill it in; generate ENCRYPTION_KEY with the command in the file
 npm install
+npm run setup:meta-tools  # once: Python venv for the Meta tools (needs Python 3.11+)
 npm run dev               # http://localhost:3000
 ```
 
@@ -125,7 +160,10 @@ Keep the same `ENCRYPTION_KEY`, otherwise stored tokens and links can't be decry
 migrations/001_init.sql      schema: users, sessions, connections, mcp_tokens, tool_calls (+ usage view)
 src/index.ts                 server bootstrap (runs migrations, mounts routes)
 src/mcp/route.ts             /mcp endpoint (Streamable HTTP, auth by link secret)
-src/mcp/server.ts            tool definitions + tool-call tracking wrapper
+src/mcp/server.ts            tool list/call handlers (Meta toolkit proxy + built-in tools) + tool-call tracking
+src/mcp/metaUpstream.ts      client for the meta_tools helper (tools/list cache, tools/call, result cleanup)
+src/metaMcpProcess.ts        starts/stops the meta_tools helper process
+meta_tools/                  the 86 Meta tools (Python, FastMCP)
 src/providers/meta.ts        Meta OAuth + Graph API (ad accounts, campaigns)
 src/providers/google.ts      Google OAuth + Google Ads API (account discovery incl. MCC, campaigns)
 src/routes/web.ts            signup/login/dashboard/admin

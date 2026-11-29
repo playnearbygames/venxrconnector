@@ -1,4 +1,8 @@
 import type { Connection, UsageSummary, User } from './repo.js';
+import { metaToolkitEnabled } from './config.js';
+
+/** Full Meta toolkit (company Meta tools service): reads AND writes. Otherwise: one read-only tool. */
+const TOOLKIT = metaToolkitEnabled();
 
 // ============================================================================
 // Helpers
@@ -303,13 +307,13 @@ export const homePage = ({ google = false }: { google?: boolean } = {}) => `
         google
           ? 'Connect your Facebook, Instagram and Google Ads accounts once and get a private link'
           : 'Connect your Facebook &amp; Instagram ad accounts once and get a private link'
-      } that works in Claude, ChatGPT, Gemini and Cursor. Your assistant sees every campaign, status and budget, live.</p>
+      } that works in Claude, ChatGPT, Gemini and Cursor. ${TOOLKIT ? 'Your assistant sees every campaign, ad set, ad and result, live, and can build or update campaigns when you ask.' : 'Your assistant sees every campaign, status and budget, live.'}</p>
       <div class="cta">
         <a class="btn btn-lg" href="/signup">Get your link, free ${icon('arrow')}</a>
         <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
       </div>
       <div class="trust">
-        <span>${icon('shield', 14)} Read-only access</span>
+        <span>${icon('shield', 14)} ${TOOLKIT ? 'Changes only when you approve' : 'Read-only access'}</span>
         <span>${icon('lock', 14)} Tokens encrypted at rest</span>
         <span>${icon('key', 14)} Revoke anytime</span>
       </div>
@@ -363,7 +367,9 @@ export const homePage = ({ google = false }: { google?: boolean } = {}) => `
       <div class="card feature"><div class="icon-tile">${icon('megaphone', 18)}</div><h3>All your ad accounts</h3><p class="muted small">${
         google ? 'Meta Business Manager accounts and Google Ads MCC client accounts.' : 'Personal and Business Manager accounts.'
       } Campaigns are grouped by account, with status and budget.</p></div>
-      <div class="card feature"><div class="icon-tile">${icon('shield', 18)}</div><h3>Read-only by design</h3><p class="muted small">The connector can't create, edit or spend. It only reads campaign data you already have access to.</p></div>
+      <div class="card feature"><div class="icon-tile">${icon('shield', 18)}</div>${TOOLKIT
+        ? '<h3>You approve every change</h3><p class="muted small">Reading is instant. Creating or editing campaigns, ad sets, ads and budgets is marked as a change, so Claude and ChatGPT ask you before running it.</p>'
+        : `<h3>Read-only by design</h3><p class="muted small">The connector can't create, edit or spend. It only reads campaign data you already have access to.</p>`}</div>
       <div class="card feature"><div class="icon-tile">${icon('chart', 18)}</div><h3>Usage you can see</h3><p class="muted small">Every AI request is logged, so you know exactly when and how your data was accessed.</p></div>
       <div class="card feature"><div class="icon-tile">${icon('key', 18)}</div><h3>You stay in control</h3><p class="muted small">Disconnect a platform or rotate your link with one click. Old links stop working instantly.</p></div>
     </div>
@@ -401,7 +407,7 @@ export const authPage = (mode: 'login' | 'signup', email = '') => `
     ${
       mode === 'signup'
         ? `<div class="auth-points">
-            <span>${icon('check', 14)} Read-only access to your ad accounts</span>
+            <span>${icon('check', 14)} ${TOOLKIT ? 'Insights, reporting and campaign management' : 'Read-only access to your ad accounts'}</span>
             <span>${icon('check', 14)} Works with Claude, ChatGPT, Gemini &amp; Cursor</span>
             <span>${icon('check', 14)} Disconnect anytime</span>
           </div>`
@@ -437,7 +443,9 @@ const META_SPEC: PlatformSpec = {
   icon: 'megaphone',
   title: 'Connect your Meta ad accounts',
   pitch:
-    'Sign in with Facebook and pick the businesses and ad accounts your AI assistant may read, including Business Manager and agency client accounts. The connector only reads: it never edits campaigns or spends money.',
+    TOOLKIT
+    ? 'Sign in with Facebook and pick the businesses and ad accounts your AI assistant may use, including Business Manager and agency client accounts. It can read performance and, when you ask, create or edit campaigns, so only share accounts you want it to manage.'
+    : 'Sign in with Facebook and pick the businesses and ad accounts your AI assistant may read, including Business Manager and agency client accounts. The connector only reads: it never edits campaigns or spends money.',
   hint: "You can sign in with Facebook or a <b>Managed Meta Account</b> (work login). If you're already logged into personal Facebook, log out first or use a private window to pick a different account.",
   missingEnv: 'META_APP_ID / META_APP_SECRET',
   accountWord: 'ad account',
@@ -648,7 +656,15 @@ function clientName(ua: string | null): string {
   return ua.slice(0, 24);
 }
 
-const META_PROMPTS = [
+const META_PROMPTS = TOOLKIT
+  ? [
+      'How did my Meta campaigns perform in the last 7 days?',
+      'Which ads have the highest cost per result this month?',
+      'Compare this week vs last week for my top campaign',
+      'Show the targeting of my best-performing ad set',
+      'Draft a new traffic campaign, but ask me before creating it',
+    ]
+  : [
   'List all my active Meta campaigns',
   'Which ad accounts have paused campaigns?',
   'What are the daily budgets of my running campaigns?',
@@ -672,6 +688,28 @@ const TOOL_DOCS = {
   },
 };
 
+/** Groups the Meta tools service's tools for the dashboard. */
+const TOOL_GROUPS: { label: string; test: (n: string) => boolean }[] = [
+  { label: 'Create &amp; edit (asks first)', test: (n) => /_(create|update|upload|reserve)(_|$)/.test(n) },
+  { label: 'Performance insights', test: (n) => n.includes('insights') },
+  { label: 'Targeting &amp; audiences', test: (n) => /search|interest|targeting|audience|locale|validate/.test(n) },
+  { label: 'Pages, posts &amp; lead forms', test: (n) => /page|post|lead/.test(n) },
+  { label: 'Accounts, campaigns, ad sets &amp; ads', test: () => true },
+];
+
+function toolkitDoc(names: string[]) {
+  const groups = TOOL_GROUPS.map((g) => ({ label: g.label, names: [] as string[] }));
+  for (const n of names) groups[TOOL_GROUPS.findIndex((g) => g.test(n))].names.push(n);
+  return `<div>
+    <p><b>${names.length} Meta tools</b></p>
+    <p class="small muted" style="margin:8px 0 12px">Everything your assistant can do in your Meta ad accounts.</p>
+    <div class="kv">${groups
+      .filter((g) => g.names.length)
+      .map((g) => `<div title="${esc(g.names.join(', '))}">${icon('check', 14)}<span>${g.label} <span class="faint">(${g.names.length})</span></span></div>`)
+      .join('')}</div>
+  </div>`;
+}
+
 const toolDoc = (t: (typeof TOOL_DOCS)['meta']) => `
   <div>
     <p><code>${t.name}</code></p>
@@ -688,6 +726,8 @@ export function dashboardPage(p: {
   googleEnabled: boolean;
   google: Connection | undefined;
   googleConfigured: boolean;
+  /** Tool names from the Meta tools service, when it's enabled and reachable. */
+  metaTools?: string[] | null;
 }) {
   const metaOk = Boolean(p.meta && p.meta.status === 'active');
   const googleOk = Boolean(p.googleEnabled && p.google && p.google.status === 'active');
@@ -729,14 +769,17 @@ export function dashboardPage(p: {
         </div>
 
         <div class="card card-pad">
-          <h2 style="font-size:16px;margin-bottom:14px">${tools.length > 1 ? 'Your tools' : 'Your tool'}</h2>
-          <div style="display:grid;gap:20px">${tools.map(toolDoc).join('<hr style="border:0;border-top:1px solid var(--border);margin:0">')}</div>
+          <h2 style="font-size:16px;margin-bottom:14px">${tools.length > 1 || p.metaTools?.length ? 'Your tools' : 'Your tool'}</h2>
+          <div style="display:grid;gap:20px">${[
+            p.metaTools?.length ? toolkitDoc(p.metaTools) : toolDoc(TOOL_DOCS.meta),
+            ...tools.filter((t) => t !== TOOL_DOCS.meta).map(toolDoc),
+          ].join('<hr style="border:0;border-top:1px solid var(--border);margin:0">')}</div>
         </div>
 
         <div class="card card-pad">
           <h2 style="font-size:16px;margin-bottom:14px">Privacy &amp; security</h2>
           <div class="kv">
-            <div>${icon('shield', 14)}<span>The connector only reads data. It never edits campaigns, changes settings or spends.</span></div>
+            <div>${icon('shield', 14)}<span>${TOOLKIT ? 'Create and edit tools change live ads and can spend budget. Your AI client asks you before running them; check each change before approving.' : 'The connector only reads data. It never edits campaigns, changes settings or spends.'}</span></div>
             <div>${icon('lock', 14)}<span>Your ${p.googleEnabled ? 'Meta and Google tokens are' : 'Meta token is'} encrypted at rest.</span></div>
             <div>${icon('key', 14)}<span>Regenerate your link anytime; the old one stops working instantly.</span></div>
           </div>

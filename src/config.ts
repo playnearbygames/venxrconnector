@@ -1,4 +1,7 @@
 import 'dotenv/config';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function required(name: string): string {
   const v = process.env[name];
@@ -45,6 +48,20 @@ export const config = {
      */
     loginHost: process.env.META_LOGIN_HOST || 'business.facebook.com',
   },
+  /**
+   * The Meta tools (meta_tools/, Python, ~86 tools, copied from venxr_backend-meta_mcp_service).
+   * The connector starts them itself as a private helper process on 127.0.0.1 and forwards Meta tool
+   * calls to it with the user's stored Meta token. Nothing to configure.
+   */
+  metaTools: {
+    // ../meta_tools from both src/ (tsx) and dist/ (built), whatever the working directory is.
+    dir: fileURLToPath(new URL('../meta_tools', import.meta.url)),
+    port: 8811,
+    get url() {
+      return `http://127.0.0.1:${this.port}/mcp`;
+    },
+    timeoutMs: 120_000,
+  },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
@@ -54,5 +71,7 @@ export const config = {
 };
 
 export const metaConfigured = () => Boolean(config.meta.appId && config.meta.appSecret);
+/** The full Meta toolkit is on whenever the meta_tools/ folder is present. */
+export const metaToolkitEnabled = () => existsSync(path.join(config.metaTools.dir, 'server.py'));
 export const googleConfigured = () =>
   Boolean(config.google.clientId && config.google.clientSecret && config.google.developerToken);

@@ -1,10 +1,11 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { config, googleConfigured, metaConfigured } from '../config.js';
+import { config, googleConfigured, metaConfigured, metaToolkitEnabled } from '../config.js';
 import { decrypt, hashPassword, verifyPassword } from '../crypto.js';
 import { ProviderError } from '../providers/common.js';
 import { metaListAdAccounts } from '../providers/meta.js';
 import { googleListAccounts } from '../providers/google.js';
 import { googleAccessToken } from '../connections.js';
+import { upstreamTools } from '../mcp/metaUpstream.js';
 import {
   type User,
   createSession,
@@ -103,11 +104,12 @@ export function webRouter() {
 
   r.get('/dashboard', requireUser, async (req, res) => {
     const user = currentUser(res);
-    const [secret, meta, google, usage] = await Promise.all([
+    const [secret, meta, google, usage, metaTools] = await Promise.all([
       getOrCreateMcpSecret(user.id),
       getConnection(user.id, 'meta'),
       config.enableGoogle ? getConnection(user.id, 'google') : null,
       usageForUser(user.id),
+      metaToolkitEnabled() ? upstreamTools() : null,
     ]);
     render(
       res,
@@ -122,6 +124,7 @@ export function webRouter() {
         googleEnabled: config.enableGoogle,
         google: google ?? undefined,
         googleConfigured: googleConfigured(),
+        metaTools: metaTools ? metaTools.tools.map((t) => t.name) : null,
       }),
       'dashboard',
     );
