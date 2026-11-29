@@ -9,6 +9,8 @@ export interface User {
   email: string;
   password_hash: string;
   is_admin: boolean;
+  suspended_at: Date | null;
+  suspended_reason: string | null;
   created_at: Date;
 }
 
@@ -38,7 +40,9 @@ export const findUserById = (id: string) => one<User>('select * from users where
 export const createUser = (email: string, passwordHash: string) =>
   one<User>('insert into users(email, password_hash) values ($1, $2) returning *', [email.toLowerCase(), passwordHash]);
 
-export const isAdmin = (u: User) => u.is_admin || config.adminEmails.includes(u.email.toLowerCase());
+/** Super admins are listed in ADMIN_EMAILS; nobody can demote, suspend or delete them from the panel. */
+export const isSuperAdmin = (u: { email: string }) => config.adminEmails.includes(u.email.toLowerCase());
+export const isAdmin = (u: User) => u.is_admin || isSuperAdmin(u);
 
 // ---------------- Sessions ----------------
 const SESSION_DAYS = 30;
@@ -54,7 +58,7 @@ export async function createSession(userId: string): Promise<string> {
 
 export const findSessionUser = (raw: string) =>
   one<User>(
-    `select u.* from sessions s join users u on u.id = s.user_id where s.id_hash = $1 and s.expires_at > now()`,
+    `select u.* from sessions s join users u on u.id = s.user_id where s.id_hash = $1 and s.expires_at > now() and u.suspended_at is null`,
     [sha256(raw)],
   );
 
@@ -87,7 +91,8 @@ export async function regenerateMcpSecret(userId: string): Promise<string> {
 
 export async function resolveMcpSecret(secret: string): Promise<{ tokenId: string; userId: string } | null> {
   const row = await one<{ id: string; user_id: string }>(
-    'select id, user_id from mcp_tokens where token_hash = $1 and revoked_at is null',
+    `select m.id, m.user_id from mcp_tokens m join users u on u.id = m.user_id
+      where m.token_hash = $1 and m.revoked_at is null and u.suspended_at is null`,
     [sha256(secret)],
   );
   if (!row) return null;
@@ -164,21 +169,34 @@ export const deleteConnection = (userId: string, platform: Platform) =>
 // ---------------- Tool-call tracking ----------------
 export const recordToolCall = (r: {
   userId: string;
-  tokenId: string;
+  tokenId: string | null;
+  oauthTokenId?: string | null;
+  oauthClient?: string | null;
+  authKind: 'link' | 'oauth';
+  requestId?: string | null;
   toolName: string;
   platform: Platform | null;
-  status: 'success' | 'error';
+  status: 'success' | 'error' | 'blocked';
   durationMs: number;
   errorMessage?: string | null;
   args?: unknown;
   userAgent?: string | null;
+  accountId?: string | null;
+  responseBody?: unknown;
+  responseBytes?: number | null;
+  upstreamCalls?: unknown[] | null;
 }) =>
   query(
-    `insert into tool_calls(user_id, mcp_token_id, tool_name, platform, status, duration_ms, error_message, arguments, client_user_agent)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    `insert into tool_calls(user_id, mcp_token_id, oauth_token_id, oauth_client, auth_kind, request_id, tool_name, platform, status,
+                            duration_ms, error_message, arguments, client_user_agent, account_id, response_body, response_bytes, upstream_calls)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
     [
       r.userId,
       r.tokenId,
+      r.oauthTokenId ?? null,
+      r.oauthClient?.slice(0, 200) ?? null,
+      r.authKind,
+      r.requestId ?? null,
       r.toolName,
       r.platform,
       r.status,
@@ -186,6 +204,10 @@ export const recordToolCall = (r: {
       r.errorMessage?.slice(0, 2000) ?? null,
       r.args === undefined ? null : JSON.stringify(r.args),
       r.userAgent?.slice(0, 500) ?? null,
+      r.accountId ?? null,
+      r.responseBody === undefined ? null : JSON.stringify(r.responseBody),
+      r.responseBytes ?? null,
+      r.upstreamCalls ? JSON.stringify(r.upstreamCalls) : null,
     ],
   );
 
@@ -228,25 +250,12 @@ export async function usageForUser(userId: string): Promise<UsageSummary> {
   return { total: totals?.total ?? 0, last30: totals?.last30 ?? 0, errors30: totals?.errors30 ?? 0, byTool, recent, daily };
 }
 
-export async function adminUsage() {
-  const [users, tools, daily] = await Promise.all([
-    query<{ email: string; created_at: Date; connections: string | null; calls: number; calls30: number; last_call: Date | null }>(
-      `select u.email, u.created_at,
-              (select string_agg(platform, ', ' order by platform) from connections c where c.user_id = u.id) as connections,
-              count(t.id)::int as calls,
-              count(t.id) filter (where t.created_at > now() - interval '30 days')::int as calls30,
-              max(t.created_at) as last_call
-         from users u left join tool_calls t on t.user_id = u.id
-        group by u.id order by calls desc, u.created_at desc`,
-    ),
-    query<{ tool_name: string; calls: number; errors: number }>(
-      `select tool_name, count(*)::int as calls, count(*) filter (where status = 'error')::int as errors
-         from tool_calls group by tool_name order by calls desc`,
-    ),
-    query<{ day: string; calls: number }>(
-      `select to_char(date_trunc('day', created_at), 'YYYY-MM-DD') as day, count(*)::int as calls
-         from tool_calls where created_at > now() - interval '14 days' group by 1 order by 1 desc`,
-    ),
-  ]);
-  return { users, tools, daily };
-}
+
+// ---------------- Account deletion ----------------
+/** Permanently deletes the user; connections, links, sessions, OAuth grants and subscriptions cascade. */
+export const deleteUser = (userId: string) => query('delete from users where id = $1', [userId]);
+
+/** Meta's data-deletion callback: drop the Meta connection(s) for this Facebook user id. */
+export const deleteMetaConnectionsByExternalId = (externalId: string) =>
+  query<{ user_id: string }>(`delete from connections where platform = 'meta' and external_account_id = $1 returning user_id`, [externalId]);
+

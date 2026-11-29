@@ -1,0 +1,36 @@
+# Google tools helper (google_tools/). Installed into the same .venv-meta-mcp as
+# meta_tools/requirements.txt: every package the two files share is pinned to the
+# same version (mcp, uvicorn, httpx, pydantic, starlette, ...), so they co-install.
+# No redis: the company account-access guard was stripped in this port.
+mcp==1.28.1
+uvicorn==0.51.0
+httpx==0.28.1
+anyio==4.14.2
+certifi==2026.6.17
+h11==0.16.0
+httpcore==1.0.9
+idna==3.18
+pydantic==2.13.4
+pydantic_core==2.46.4
+starlette==1.3.1
+typing_extensions==4.16.0
+
+# Google Ads (official Python client) and its dependency tree.
+google-ads==35.1.0
+google-api-core==2.44.0
+google-auth==2.63.1
+google-auth-oauthlib==1.5.0
+googleapis-common-protos==1.76.0
+grpcio==1.85.4
+grpcio-status==1.85.4
+proto-plus==1.29.0
+protobuf==7.36.2
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+oauthlib==4.0.1
+opentelemetry-api==1.45.2
+PyYAML==6.0.4
+requests==2.34.2
+requests-oauthlib==2.0.0
+charset-normalizer==3.5.3
+urllib3==2.8.0

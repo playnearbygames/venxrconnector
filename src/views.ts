@@ -1,5 +1,7 @@
 import type { Connection, UsageSummary, User } from './repo.js';
 import { metaToolkitEnabled } from './config.js';
+import { CSS, FONTS_HREF } from './styles.js';
+import { ACTIVE_PALETTE, type PaletteName, brandHex, paletteCss } from './theme.js';
 
 /** Full Meta toolkit (company Meta tools service): reads AND writes. Otherwise: one read-only tool. */
 const TOOLKIT = metaToolkitEnabled();
@@ -10,12 +12,12 @@ const TOOLKIT = metaToolkitEnabled();
 export const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const fmtDateTime = (d: Date | string | null | undefined) =>
+export const fmtDateTime = (d: Date | string | null | undefined) =>
   d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' : '—';
-const fmtDate = (d: Date | string | null | undefined) =>
+export const fmtDate = (d: Date | string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
 
-function timeAgo(d: Date | string | null | undefined): string {
+export function timeAgo(d: Date | string | null | undefined): string {
   if (!d) return 'never';
   const s = Math.round((Date.now() - new Date(d).getTime()) / 1000);
   if (s < 60) return 'just now';
@@ -42,187 +44,17 @@ const ICONS: Record<string, string> = {
   megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
-const icon = (name: string, size = 16) =>
+export const icon = (name: string, size = 16) =>
   `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
 
-const LOGO = `<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M9 10l7 13 7-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+export const logoSvg = (fill: string) => `<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="${fill}"/><path d="M8.5 10.5 16 22l7.5-11.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="10.5" r="2.6" fill="#ffffff" fill-opacity=".75"/></svg>`;
+export const LOGO = logoSvg(brandHex());
 
 // ============================================================================
 // Styles
 // ============================================================================
-const CSS = `
-:root{
-  --bg:#f6f7fb;--surface:#fff;--surface-2:#f1f3f8;--text:#0f172a;--muted:#5b6478;--faint:#8a93a6;--border:#e3e7ef;
-  --brand:#1d64f2;--brand-hover:#1652cc;--brand-ink:#fff;--brand-soft:#e9f0ff;--violet:#7c3aed;
-  --ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--danger:#dc2626;--danger-soft:#fee2e2;
-  --code:#f3f5f9;--shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);--radius:14px;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0b0d12;--surface:#12151c;--surface-2:#191d26;--text:#e7eaf1;--muted:#9aa3b5;--faint:#6b7386;--border:#252a35;
-  --brand:#4d8bff;--brand-hover:#6b9dff;--brand-soft:#16223d;--ok:#4ade80;--ok-soft:#10291a;--warn:#fbbf24;--warn-soft:#2d2410;
-  --danger:#f87171;--danger-soft:#2d1415;--code:#0e1117;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
-}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
-h1,h2,h3{letter-spacing:-.02em;line-height:1.2;margin:0}
-p{margin:0}
-.i{flex:none;vertical-align:-3px}
-.container{max-width:1120px;margin:0 auto;padding:0 20px}
-.muted{color:var(--muted)}.faint{color:var(--faint)}.small{font-size:13px}.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
-
-/* ---------- header ---------- */
-.site-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
-.site-header .container{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;font-size:17px}
-.brand:hover{text-decoration:none}.brand .tag{font-weight:500;color:var(--muted);font-size:14px}
-.nav{display:flex;align-items:center;gap:6px}
-.nav a.link{color:var(--muted);padding:8px 12px;border-radius:8px;font-weight:500;font-size:14px}
-.nav a.link:hover,.nav a.link.active{color:var(--text);background:var(--surface-2);text-decoration:none}
-.user-chip{display:flex;align-items:center;gap:8px;padding-left:10px;margin-left:6px;border-left:1px solid var(--border)}
-.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff;font-weight:700;font-size:13px}
-@media (max-width:640px){.brand .tag,.user-email,.nav a.hide-sm,.hide-sm{display:none}.nav a.link{padding:8px 8px}.user-chip{padding-left:8px;margin-left:2px;gap:6px}}
-
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:9px 16px;
-  background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
-.btn:hover{background:var(--brand-hover);text-decoration:none}.btn:active{transform:translateY(1px)}
-.btn-lg{padding:13px 22px;font-size:15px;border-radius:12px}
-.btn-sm{padding:6px 11px;font-size:13px;border-radius:8px}
-.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border)}.btn-ghost:hover{background:var(--surface-2)}
-.btn-danger{background:transparent;color:var(--danger);border-color:var(--border)}.btn-danger:hover{background:var(--danger-soft)}
-.btn-block{width:100%}
-.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-form.inline{display:inline;margin:0}
-
-/* ---------- cards / badges ---------- */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.card-pad{padding:24px}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--border)}
-.card-head h2{font-size:16px;display:flex;align-items:center;gap:10px}
-.card-body{padding:24px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted)}
-.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.warn{background:var(--warn-soft);color:var(--warn)}.badge.danger{background:var(--danger-soft);color:var(--danger)}
-.badge.plain::before{display:none}
-.icon-tile{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
-
-/* ---------- flash ---------- */
-.flash{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:12px;margin:20px 0 0;font-size:14px;font-weight:500}
-.flash.ok{background:var(--ok-soft);color:var(--ok)}.flash.err{background:var(--danger-soft);color:var(--danger)}
-.flash button{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;padding:0;opacity:.7}
-
-/* ---------- forms ---------- */
-label{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
-.input{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;transition:border-color .15s,box-shadow .15s}
-.input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
-
-/* ---------- tables ---------- */
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
-tr:last-child td{border-bottom:0}
-code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--code);border:1px solid var(--border);padding:1px 6px;border-radius:6px}
-pre{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:12px 0 0;line-height:1.6}
-
-/* ---------- landing ---------- */
-.hero{padding:72px 0 56px;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:600}
-.hero h1{font-size:clamp(34px,5vw,54px);margin:20px 0 18px;font-weight:800;letter-spacing:-.035em}
-.grad{background:linear-gradient(90deg,#1d64f2,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:18px;color:var(--muted);max-width:540px}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
-.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:13px}
-.trust span{display:inline-flex;align-items:center;gap:6px}
-.chat{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 20px 60px rgba(29,100,242,.12),var(--shadow);overflow:hidden}
-.chat-top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);font-weight:500}
-.chat-top .dots{display:flex;gap:5px}.chat-top .dots i{width:9px;height:9px;border-radius:50%;background:var(--border)}
-.chat-body{padding:20px;display:flex;flex-direction:column;gap:14px}
-.bubble{max-width:88%;padding:11px 14px;border-radius:14px;font-size:14px}
-.bubble.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-.bubble.ai{background:var(--surface-2);border-bottom-left-radius:4px}
-.toolcall{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:12px;font-family:ui-monospace,Consolas,monospace;color:var(--muted);border:1px dashed var(--border);border-radius:8px;padding:6px 10px}
-.toolcall .ok{color:var(--ok)}
-.mini{margin-top:10px;width:100%;font-size:12.5px;background:var(--surface);border-radius:8px;overflow:hidden}
-.mini td{padding:7px 10px}
-.clients{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 0 64px}
-.clients .label{color:var(--faint);font-size:13px;font-weight:500;margin-right:6px}
-.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600}
-.section{padding:64px 0;border-top:1px solid var(--border)}
-.section-head{text-align:center;max-width:620px;margin:0 auto 40px}
-.section-head h2{font-size:32px;margin-bottom:12px}
-.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
-.step3{padding:26px}
-.step3 .num{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:700;margin-bottom:16px}
-.step3 h3{font-size:17px;margin-bottom:8px}
-.features{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.feature{padding:24px}.feature h3{font-size:15px;margin:14px 0 6px}
-.final-cta{text-align:center;padding:56px 24px;background:linear-gradient(135deg,#1d64f2,#7c3aed);border-radius:20px;color:#fff;margin:64px 0}
-.final-cta h2{font-size:30px;margin-bottom:10px}.final-cta p{opacity:.85;margin-bottom:26px}
-.final-cta .btn{background:#fff;color:#1d3fae}.final-cta .btn:hover{background:#eef2ff}
-.site-footer{border-top:1px solid var(--border);padding:28px 0;color:var(--faint);font-size:13px}
-.site-footer .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px;gap:40px}.steps3{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.features{grid-template-columns:1fr}}
-
-/* ---------- auth ---------- */
-.auth-wrap{min-height:calc(100vh - 65px);display:grid;place-items:center;padding:40px 16px}
-.auth-card{width:100%;max-width:420px;padding:36px}
-.auth-card h1{font-size:24px;margin:18px 0 6px}
-.auth-points{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--border);display:grid;gap:8px;font-size:13px;color:var(--muted)}
-.auth-points span{display:flex;gap:8px;align-items:center}.auth-points .i{color:var(--ok)}
-
-/* ---------- dashboard ---------- */
-.page-head{padding:36px 0 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.page-head h1{font-size:28px;margin-bottom:6px}
-.progress{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
-.pstep{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
-.pstep .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface-2);color:var(--muted);flex:none}
-.pstep.done .dot{background:var(--ok);color:#fff}
-.pstep.current{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
-.pstep.current .dot{background:var(--brand);color:#fff}
-.pstep b{display:block;font-size:14px}.pstep span{font-size:12px;color:var(--muted)}
-.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding-bottom:64px;align-items:start}
-.dash .col{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-.dash>*,.dash .col>*{min-width:0}
-@media (max-width:960px){.dash{grid-template-columns:minmax(0,1fr)!important}.progress{grid-template-columns:1fr}}
-@media (max-width:560px){.card-body,.card-pad{padding:18px}.card-head{padding:16px 18px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.page-head h1{font-size:24px}.auth-card{padding:26px}}
-.connect-empty{text-align:center;padding:36px 24px}
-.connect-empty .icon-tile{width:52px;height:52px;border-radius:14px;margin:0 auto 16px}
-.connect-empty h3{font-size:18px;margin-bottom:8px}
-.connect-empty p{max-width:420px;margin:0 auto 22px}
-.meta-line{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted);margin-bottom:18px}
-.meta-line b{color:var(--text);font-weight:600}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.copy-field{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:1px solid var(--border);border-radius:12px;background:var(--code)}
-.copy-field input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:13px ui-monospace,Consolas,monospace;outline:none}
-.secret{filter:blur(4px);transition:filter .15s}body.show-secrets .secret{filter:none}
-.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;margin-top:14px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:22px;overflow-x:auto}
-.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
-.panel{padding-top:16px;font-size:14px}.panel[hidden]{display:none}
-.panel ol{margin:0;padding-left:20px;display:grid;gap:6px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{padding:16px;border-radius:12px;background:var(--surface-2)}
-.stat .v{font-size:26px;font-weight:700;letter-spacing:-.02em}.stat .l{font-size:12px;color:var(--muted);font-weight:500}
-.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:22px;padding:0 2px}
-.bars div{flex:1;background:var(--brand);border-radius:5px 5px 2px 2px;min-height:3px;opacity:.85;transition:opacity .15s}
-.bars div:hover{opacity:1}
-.bars div.zero{background:var(--border);opacity:1}
-.bars-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:6px}
-.prompt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
-.prompt:hover{border-color:var(--brand);background:var(--brand-soft)}
-.prompt .i{color:var(--faint)}
-.list{display:grid;gap:8px}
-.kv{display:grid;gap:10px;font-size:13.5px}
-.kv div{display:flex;gap:10px;align-items:flex-start}.kv .i{color:var(--brand);margin-top:2px}
-.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
-`;
-
 // ============================================================================
 // Client-side behaviour (copy buttons, tabs, prompt copy, flash dismiss)
 // ============================================================================
@@ -252,27 +84,52 @@ document.addEventListener('click', async (e) => {
 // ============================================================================
 // Layout
 // ============================================================================
+export type AppSection = 'dashboard' | 'accounts' | 'activity' | 'billing' | 'admin';
+export type SiteSection = 'product' | 'pricing' | 'docs' | 'security';
+
 interface LayoutOpts {
   user?: User | null;
   admin?: boolean;
-  active?: 'dashboard' | 'admin';
+  active?: AppSection | SiteSection;
   flash?: { msg?: string; err?: string };
-  bare?: boolean; // landing page manages its own container
+  /** Marketing pages show the site nav even to logged-in users. */
+  site?: boolean;
+  description?: string;
+  head?: string; // extra tags (e.g. Paddle.js on /pricing)
+  /** Preview a different palette (from ?palette=, outside production). */
+  palette?: PaletteName;
 }
+
+const BRAND = process.env.COMPANY_NAME || 'venxr';
+
+const footer = () => `<footer class="site-footer"><div class="container footer-grid">
+  <div><a class="brand" href="/">${LOGO}<span>${esc(BRAND)}</span></a>
+    <p class="small muted" style="margin-top:14px;max-width:300px">The MCP server for Meta Ads and Google Ads. Use your ad accounts from Claude, ChatGPT, Cursor and any MCP client.</p></div>
+  <div><b>Product</b><a href="/#product">Features</a><a href="/#quickstart">Quickstart</a><a href="/pricing">Pricing</a><a href="/docs">Setup guides</a><a href="/docs#tools">Tool list</a></div>
+  <div><b>Company</b><a href="/security">Security</a><a href="mailto:${esc(process.env.SUPPORT_EMAIL || 'support@venxr.com')}">Contact</a></div>
+  <div><b>Legal</b><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a><a href="/refunds">Refund policy</a><a href="/data-deletion">Data deletion</a></div>
+</div><div class="container footer-base"><span>© ${new Date().getFullYear()} ${esc(BRAND)}. All prices in USD.</span><span>Not affiliated with Meta Platforms, Inc. or Google LLC.</span></div></footer>`;
 
 export function layout(title: string, body: string, opts: LayoutOpts = {}) {
   const { user, admin, active, flash } = opts;
-  const nav = user
-    ? `<nav class="nav">
-        <a class="link ${active === 'dashboard' ? 'active' : ''}" href="/dashboard">Dashboard</a>
-        ${admin ? `<a class="link ${active === 'admin' ? 'active' : ''}" href="/admin">Admin</a>` : ''}
-        <div class="user-chip">
-          <span class="avatar" title="${esc(user.email)}">${esc(user.email[0]?.toUpperCase())}</span>
-          <span class="user-email small muted">${esc(user.email)}</span>
+  const a = (href: string, label: string, key: string, cls = '') => `<a class="link ${cls} ${active === key ? 'active' : ''}" href="${href}">${label}</a>`;
+  const siteLinks = `${a('/#product', 'Product', 'product', 'hide-sm')}${a('/#quickstart', 'Quickstart', 'quick', 'hide-md')}${a('/docs', 'Docs', 'docs', 'hide-sm')}${a('/pricing', 'Pricing', 'pricing')}${a('/security', 'Security', 'security', 'hide-md')}`;
+  const userChip = (u: User) => `<div class="user-chip">
+          <span class="avatar" title="${esc(u.email)}">${esc(u.email[0]?.toUpperCase())}</span>
           <form class="inline" method="post" action="/logout"><button class="btn btn-ghost btn-sm" title="Log out">${icon('logout', 14)}</button></form>
-        </div>
-      </nav>`
-    : `<nav class="nav"><a class="link hide-sm" href="/#how">How it works</a><a class="link" href="/login">Log in</a><a class="btn btn-sm" href="/signup">Get started</a></nav>`;
+        </div>`;
+  // Phones: the site links collapse into a menu; the app links scroll sideways next to the account chip.
+  const mobileMenu = (signedIn: boolean) => `<details class="mnav"><summary aria-label="Menu">${icon('menu', 18)}</summary><div class="panel">
+      <a href="/#product">Product</a><a href="/#quickstart">Quickstart</a><a href="/docs">Docs</a><a href="/pricing">Pricing</a><a href="/security">Security</a><hr>
+      ${signedIn ? '<a href="/dashboard">Open dashboard</a>' : '<a href="/login">Log in</a><a href="/signup">Start free</a>'}</div></details>`;
+  const nav =
+    user && !opts.site
+      ? `<nav class="nav"><div class="nav-scroll">
+        ${a('/dashboard', 'Overview', 'dashboard')}${a('/dashboard/accounts', 'Accounts', 'accounts')}${a('/dashboard/activity', 'Activity', 'activity')}${a('/dashboard/billing', 'Billing', 'billing')}${admin ? a('/admin', 'Admin', 'admin') : ''}
+      </div>${userChip(user)}</nav>`
+      : user
+        ? `<nav class="nav">${siteLinks}<span class="sep"></span><a class="btn btn-dark btn-sm hide-sm" href="/dashboard">Open dashboard</a>${mobileMenu(true)}</nav>`
+        : `<nav class="nav">${siteLinks}<span class="sep"></span><a class="link site-only" href="/login">Log in</a><a class="btn btn-dark btn-sm" href="/signup">Start free</a>${mobileMenu(false)}</nav>`;
 
   const flashHtml = [
     flash?.err ? `<div class="flash err">${icon('alert')}<span>${esc(flash.err)}</span><button data-dismiss aria-label="Dismiss">${icon('x', 14)}</button></div>` : '',
@@ -281,134 +138,48 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}) {
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="Connect your Meta Ads account and use it inside Claude, ChatGPT, Gemini and Cursor via MCP.">
+<meta name="description" content="${esc(opts.description ?? 'Connect Meta Ads and Google Ads to Claude, ChatGPT, Cursor and any MCP client. Analyse, build and optimise campaigns, with every call logged.')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'))}">
-<style>${CSS}</style></head>
+<link href="${FONTS_HREF}" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(logoSvg(brandHex(opts.palette)).replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'))}">
+<style>${paletteCss(opts.palette ?? ACTIVE_PALETTE)}
+${CSS}</style>${opts.head ?? ''}</head>
 <body>
-<header class="site-header"><div class="container"><a class="brand" href="/">${LOGO}<span>VenXR</span><span class="tag">Ads MCP</span></a>${nav}</div></header>
+<header class="site-header"><div class="container"><a class="brand" href="/">${opts.palette ? logoSvg(brandHex(opts.palette)) : LOGO}<span>${esc(BRAND)}</span><span class="tag">Ads MCP</span></a>${nav}</div></header>
 ${flashHtml ? `<div class="container">${flashHtml}</div>` : ''}
-${body}
+<main>${body}</main>
+${footer()}
 <script>${JS}</script>
 </body></html>`;
 }
 
 // ============================================================================
-// Landing page
-// ============================================================================
-export const homePage = ({ google = false }: { google?: boolean } = {}) => `
-<div class="container">
-  <section class="hero">
-    <div>
-      <span class="eyebrow">${icon('bolt', 14)} MCP connector for ${google ? 'Meta &amp; Google Ads' : 'Meta Ads'}</span>
-      <h1>Ask any AI about your <span class="grad">${google ? 'Meta &amp; Google Ads' : 'Meta Ads'}</span> campaigns</h1>
-      <p class="lead">${
-        google
-          ? 'Connect your Facebook, Instagram and Google Ads accounts once and get a private link'
-          : 'Connect your Facebook &amp; Instagram ad accounts once and get a private link'
-      } that works in Claude, ChatGPT, Gemini and Cursor. ${TOOLKIT ? 'Your assistant sees every campaign, ad set, ad and result, live, and can build or update campaigns when you ask.' : 'Your assistant sees every campaign, status and budget, live.'}</p>
-      <div class="cta">
-        <a class="btn btn-lg" href="/signup">Get your link, free ${icon('arrow')}</a>
-        <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
-      </div>
-      <div class="trust">
-        <span>${icon('shield', 14)} ${TOOLKIT ? 'Changes only when you approve' : 'Read-only access'}</span>
-        <span>${icon('lock', 14)} Tokens encrypted at rest</span>
-        <span>${icon('key', 14)} Revoke anytime</span>
-      </div>
-    </div>
-
-    <div class="chat" aria-label="Example conversation">
-      <div class="chat-top"><span class="dots"><i></i><i></i><i></i></span> Your AI assistant</div>
-      <div class="chat-body">
-        <div class="bubble user">Which of my Meta campaigns are active right now, and what are their budgets?</div>
-        <div class="toolcall"><span class="ok">${icon('check', 13)}</span> meta_get_campaigns · 3 ad accounts · 0.9s</div>
-        <div class="bubble ai">
-          You have <b>5 active campaigns</b> across 3 ad accounts. Here are the largest:
-          <table class="mini">
-            <tr><td>Spring Launch · Conversions</td><td style="text-align:right"><b>$250/day</b></td></tr>
-            <tr><td>Retargeting · Catalog Sales</td><td style="text-align:right"><b>$120/day</b></td></tr>
-            <tr><td>Brand Awareness · Reels</td><td style="text-align:right"><b>$80/day</b></td></tr>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="clients">
-    <span class="label">Works with</span>
-    <span class="chip">Claude</span><span class="chip">ChatGPT</span><span class="chip">Gemini</span><span class="chip">Cursor</span><span class="chip">VS Code</span><span class="chip">Any MCP client</span>
-  </div>
-</div>
-
-<section class="section" id="how">
-  <div class="container">
-    <div class="section-head">
-      <h2>Live in under two minutes</h2>
-      <p class="muted">No code, no API keys to manage. Just connect and paste.</p>
-    </div>
-    <div class="steps3">
-      <div class="card step3"><div class="num">1</div><h3>${google ? 'Connect Meta &amp; Google Ads' : 'Connect Meta Ads'}</h3><p class="muted">${
-        google
-          ? 'Sign in with Facebook and/or Google. We find your Business Manager, client and MCC accounts automatically.'
-          : 'Sign in with Facebook and choose the businesses and ad accounts to share, including Business Manager and client accounts.'
-      }</p></div>
-      <div class="card step3"><div class="num">2</div><h3>Copy your private link</h3><p class="muted">Your dashboard gives you one personal MCP link. Treat it like a password, and regenerate it whenever you want.</p></div>
-      <div class="card step3"><div class="num">3</div><h3>Paste it into your AI</h3><p class="muted">Add the link as a connector in Claude, ChatGPT, Gemini or Cursor, then ask about your campaigns in plain English.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="section-head"><h2>Built for agencies and marketers</h2><p class="muted">Every ad account you can access, in one place your AI can read.</p></div>
-    <div class="features">
-      <div class="card feature"><div class="icon-tile">${icon('megaphone', 18)}</div><h3>All your ad accounts</h3><p class="muted small">${
-        google ? 'Meta Business Manager accounts and Google Ads MCC client accounts.' : 'Personal and Business Manager accounts.'
-      } Campaigns are grouped by account, with status and budget.</p></div>
-      <div class="card feature"><div class="icon-tile">${icon('shield', 18)}</div>${TOOLKIT
-        ? '<h3>You approve every change</h3><p class="muted small">Reading is instant. Creating or editing campaigns, ad sets, ads and budgets is marked as a change, so Claude and ChatGPT ask you before running it.</p>'
-        : `<h3>Read-only by design</h3><p class="muted small">The connector can't create, edit or spend. It only reads campaign data you already have access to.</p>`}</div>
-      <div class="card feature"><div class="icon-tile">${icon('chart', 18)}</div><h3>Usage you can see</h3><p class="muted small">Every AI request is logged, so you know exactly when and how your data was accessed.</p></div>
-      <div class="card feature"><div class="icon-tile">${icon('key', 18)}</div><h3>You stay in control</h3><p class="muted small">Disconnect a platform or rotate your link with one click. Old links stop working instantly.</p></div>
-    </div>
-
-    <div class="final-cta">
-      <h2>Give your AI eyes on your ad accounts</h2>
-      <p>Free to start. Connect ${google ? 'Meta and Google Ads' : 'Meta Ads'} in a minute.</p>
-      <a class="btn btn-lg" href="/signup">Create your account ${icon('arrow')}</a>
-    </div>
-  </div>
-</section>
-
-<footer class="site-footer"><div class="container"><span>© ${new Date().getFullYear()} VenXR</span><span>Not affiliated with Meta Platforms, Inc.${google ? ' or Google LLC' : ''}</span></div></footer>`;
-
-// ============================================================================
 // Auth pages
 // ============================================================================
-export const authPage = (mode: 'login' | 'signup', email = '') => `
+export const authPage = (mode: 'login' | 'signup', email = '', next = '/dashboard') => `
 <div class="auth-wrap">
   <div class="card auth-card">
     ${LOGO}
     <h1>${mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-    <p class="muted small">${mode === 'login' ? 'Log in to manage your Meta connection and MCP link.' : 'Connect Meta Ads to your AI assistant in two minutes.'}</p>
+    <p class="muted small">${mode === 'login' ? 'Log in to manage your ad connections, plan and call log.' : 'Free plan, no credit card. Connect your ad accounts to your AI in two minutes.'}</p>
     <form method="post" action="/${mode}">
+      <input type="hidden" name="next" value="${esc(next)}">
       <label for="email">Email</label>
       <input class="input" id="email" name="email" type="email" required value="${esc(email)}" autocomplete="email" placeholder="you@company.com" autofocus>
       <label for="password">Password</label>
       <input class="input" id="password" name="password" type="password" required minlength="8"
         autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="${mode === 'signup' ? 'At least 8 characters' : ''}">
+      ${mode === 'signup' ? `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--muted)"><input type="checkbox" name="terms" required style="margin-top:3px"> <span>I agree to the <a href="/terms" target="_blank">Terms of service</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>` : ''}
       <button class="btn btn-lg btn-block" type="submit" style="margin-top:22px">${mode === 'login' ? 'Log in' : 'Create account'}</button>
     </form>
     <p class="small muted" style="margin-top:18px;text-align:center">
-      ${mode === 'login' ? 'New here? <a href="/signup">Create an account</a>' : 'Already have an account? <a href="/login">Log in</a>'}
+      ${mode === 'login' ? `New here? <a href="/signup?next=${encodeURIComponent(next)}">Create an account</a>` : `Already have an account? <a href="/login?next=${encodeURIComponent(next)}">Log in</a>`}
     </p>
     ${
       mode === 'signup'
         ? `<div class="auth-points">
-            <span>${icon('check', 14)} ${TOOLKIT ? 'Insights, reporting and campaign management' : 'Read-only access to your ad accounts'}</span>
-            <span>${icon('check', 14)} Works with Claude, ChatGPT, Gemini &amp; Cursor</span>
+            <span>${icon('check', 14)} Meta and Google Ads: insights, reporting and campaign management</span>
+            <span>${icon('check', 14)} Works with Claude, ChatGPT, Cursor &amp; any MCP client</span>
             <span>${icon('check', 14)} Disconnect anytime</span>
           </div>`
         : ''
@@ -459,7 +230,7 @@ const GOOGLE_SPEC: PlatformSpec = {
   icon: 'search',
   title: 'Connect your Google Ads accounts',
   pitch:
-    'Sign in with Google and allow Google Ads access. We find every account you can reach, including client accounts under manager (MCC) accounts. The connector only reads: it never edits campaigns or spends money.',
+    'Sign in with Google and allow Google Ads access. We find every account you can reach, including client accounts under manager (MCC) accounts. Your AI can read performance and, when you approve, create or edit campaigns, keywords and ads.',
   hint: 'Use the Google login that has access to your Google Ads accounts, and tick the <b>Google Ads</b> permission on the consent screen.',
   missingEnv: 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_ADS_DEVELOPER_TOKEN',
   accountWord: 'account',
@@ -538,58 +309,69 @@ function platformCard(spec: PlatformSpec, conn: Connection | undefined, configur
 
 function linkCard(mcpUrl: string, connected: boolean) {
   const url = esc(mcpUrl);
-  const bearerBase = esc(mcpUrl.replace(/\/mcp\/.*/, '/mcp'));
+  const server = esc(mcpUrl.replace(/\/mcp\/.*/, '/mcp'));
+  const brand = esc((process.env.COMPANY_NAME || 'venxr').toLowerCase());
   const tabs: [string, string, string][] = [
     [
       'claude',
       'Claude',
-      `<ol><li>Open <b>claude.ai</b> (or Claude Desktop) → <b>Settings → Connectors</b>.</li>
-        <li>Click <b>Add custom connector</b>, name it <i>Meta Ads</i>, and paste your link.</li>
-        <li>In a chat, enable the connector from the tools menu and ask away.</li></ol>
-        <p class="small muted" style="margin-top:12px">Claude Code:</p><pre class="secret">claude mcp add --transport http meta-ads ${url}</pre>`,
+      `<ol><li>Open <b>claude.ai</b> (or Claude Desktop) → <b>Settings → Connectors</b> → <b>Add custom connector</b>.</li>
+        <li>Paste the <b>server URL</b> <code>${server}</code> and click <b>Connect</b>.</li>
+        <li>Log in and approve. In a chat, enable the connector from the tools menu.</li></ol>
+        <p class="small muted" style="margin-top:12px">Claude Code (then run <code>/mcp</code> → Authenticate):</p><pre>claude mcp add --transport http ${brand}-ads ${server}</pre>`,
     ],
     [
       'chatgpt',
       'ChatGPT',
       `<ol><li>Go to <b>Settings → Apps &amp; Connectors → Advanced</b> and turn on <b>Developer mode</b>.</li>
-        <li>Click <b>Create</b>, name it <i>Meta Ads</i>, and paste your link as the MCP server URL.</li>
-        <li>Set Authentication to <b>No authentication</b>, save, then pick it in a new chat.</li></ol>`,
+        <li>Click <b>Create</b> and paste the server URL <code>${server}</code>.</li>
+        <li>Choose <b>OAuth</b> authentication, save, approve access, then pick it in a new chat.</li></ol>`,
+    ],
+    [
+      'cursor',
+      'Cursor',
+      `<p>Add to <code>.cursor/mcp.json</code>. This uses your private link, so no login is needed:</p><pre class="secret">{
+  "mcpServers": {
+    "${brand}-ads": { "url": "${url}" }
+  }
+}</pre>`,
     ],
     [
       'gemini',
       'Gemini CLI',
       `<p>Add this to <code>~/.gemini/settings.json</code>:</p><pre class="secret">{
   "mcpServers": {
-    "meta-ads": { "httpUrl": "${url}" }
+    "${brand}-ads": { "httpUrl": "${url}" }
   }
 }</pre>`,
     ],
     [
-      'cursor',
-      'Cursor / VS Code',
-      `<p>Add to <code>.cursor/mcp.json</code> (or your client's MCP config):</p><pre class="secret">{
-  "mcpServers": {
-    "meta-ads": { "url": "${url}" }
-  }
-}</pre>
-      <p class="small muted" style="margin-top:12px">Prefer a header? <code>POST ${bearerBase}</code> with <code>Authorization: Bearer &lt;token after /mcp/&gt;</code>.</p>`,
+      'api',
+      'n8n / API',
+      `<p>Send JSON-RPC <code>POST ${server}</code> with the header <code>Authorization: Bearer &lt;your link's secret, starting vxr_&gt;</code>. See the <a href="/docs#api">API guide</a>.</p>`,
     ],
   ];
 
   return `<div class="card">
-    <div class="card-head"><h2><span class="icon-tile">${icon('link', 18)}</span>Your MCP link</h2>
-      <form class="inline" method="post" action="/mcp-link/regenerate" onsubmit="return confirm('Create a new link? The current link will stop working in every AI assistant where you added it.')">
-        <button class="btn btn-ghost btn-sm" title="Rotate link">${icon('refresh', 14)} Regenerate</button></form>
+    <div class="card-head"><h2><span class="icon-tile">${icon('link', 18)}</span>Connect your AI</h2>
+      <form class="inline" method="post" action="/mcp-link/regenerate" onsubmit="return confirm('Create a new private link? The current link will stop working everywhere you pasted it. OAuth-connected apps are not affected.')">
+        <button class="btn btn-ghost btn-sm" title="Rotate private link">${icon('refresh', 14)} New private link</button></form>
     </div>
     <div class="card-body">
+      <label style="margin-top:0">Server URL <span class="faint" style="font-weight:500">for Claude, ChatGPT and other OAuth clients</span></label>
+      <div class="copy-field">
+        <input id="mcp-server" type="text" readonly value="${server}" aria-label="MCP server URL" onfocus="this.select()">
+        <button class="btn btn-sm" type="button" data-copy="#mcp-server">${icon('copy', 14)}<span class="label">Copy</span></button>
+      </div>
+      <label>Private link <span class="faint" style="font-weight:500">for Cursor, Gemini CLI, n8n and scripts. Keep it secret.</span></label>
       <div class="copy-field" id="mcp-field">
-        <input class="secret" id="mcp-url" type="text" readonly value="${url}" aria-label="Your MCP link" onfocus="this.select()">
+        <input class="secret" id="mcp-url" type="text" readonly value="${url}" aria-label="Your private MCP link" onfocus="this.select()">
         <button class="btn btn-ghost btn-sm" type="button" data-reveal="#mcp-field"><span class="label">Show</span></button>
-        <button class="btn btn-sm" type="button" data-copy="#mcp-url">${icon('copy', 14)}<span class="label">Copy link</span></button>
+        <button class="btn btn-sm" type="button" data-copy="#mcp-url">${icon('copy', 14)}<span class="label">Copy</span></button>
       </div>
       ${
         connected
-          ? `<div class="note">${icon('lock')}<span>This link gives read access to your connected ad accounts. Keep it private, like a password.</span></div>`
+          ? ''
           : `<div class="note">${icon('alert')}<span>Connect an ad platform above first. Until then, your AI will be told the account isn't connected.</span></div>`
       }
       <div data-tabs>
@@ -643,7 +425,7 @@ function usageCard(u: UsageSummary) {
 }
 
 /** Turns a user-agent into a friendly client name for the usage table. */
-function clientName(ua: string | null): string {
+export function clientName(ua: string | null): string {
   if (!ua) return 'Unknown';
   const l = ua.toLowerCase();
   if (l.includes('claude')) return 'Claude';
@@ -690,19 +472,19 @@ const TOOL_DOCS = {
 
 /** Groups the Meta tools service's tools for the dashboard. */
 const TOOL_GROUPS: { label: string; test: (n: string) => boolean }[] = [
-  { label: 'Create &amp; edit (asks first)', test: (n) => /_(create|update|upload|reserve)(_|$)/.test(n) },
-  { label: 'Performance insights', test: (n) => n.includes('insights') },
-  { label: 'Targeting &amp; audiences', test: (n) => /search|interest|targeting|audience|locale|validate/.test(n) },
+  { label: 'Create &amp; edit (asks first)', test: (n) => /_(create|update|upload|reserve|pause|enable|remove|add|set|apply|dismiss|attach|link)(_|$)/.test(n) },
+  { label: 'Performance insights &amp; reports', test: (n) => /insights|report|performance|impression|quality|rollup|top_|gaql/.test(n) },
+  { label: 'Targeting, keywords &amp; audiences', test: (n) => /search|interest|targeting|audience|locale|validate|keyword|geo|language/.test(n) },
   { label: 'Pages, posts &amp; lead forms', test: (n) => /page|post|lead/.test(n) },
-  { label: 'Accounts, campaigns, ad sets &amp; ads', test: () => true },
+  { label: 'Accounts, campaigns, ad groups &amp; ads', test: () => true },
 ];
 
-function toolkitDoc(names: string[]) {
+function toolkitDoc(names: string[], platform = 'Meta') {
   const groups = TOOL_GROUPS.map((g) => ({ label: g.label, names: [] as string[] }));
   for (const n of names) groups[TOOL_GROUPS.findIndex((g) => g.test(n))].names.push(n);
   return `<div>
-    <p><b>${names.length} Meta tools</b></p>
-    <p class="small muted" style="margin:8px 0 12px">Everything your assistant can do in your Meta ad accounts.</p>
+    <p><b>${names.length} ${platform} tools</b></p>
+    <p class="small muted" style="margin:8px 0 12px">Everything your assistant can do in your ${platform} accounts. <a href="/docs#tools">Full list</a></p>
     <div class="kv">${groups
       .filter((g) => g.names.length)
       .map((g) => `<div title="${esc(g.names.join(', '))}">${icon('check', 14)}<span>${g.label} <span class="faint">(${g.names.length})</span></span></div>`)
@@ -728,6 +510,10 @@ export function dashboardPage(p: {
   googleConfigured: boolean;
   /** Tool names from the Meta tools service, when it's enabled and reachable. */
   metaTools?: string[] | null;
+  googleTools?: string[] | null;
+  /** Pre-rendered plan usage and connected-apps cards. */
+  planCard?: string;
+  appsCard?: string;
 }) {
   const metaOk = Boolean(p.meta && p.meta.status === 'active');
   const googleOk = Boolean(p.googleEnabled && p.google && p.google.status === 'active');
@@ -742,12 +528,12 @@ export function dashboardPage(p: {
 
   return `<div class="container">
     <div class="page-head">
-      <div><h1>Dashboard</h1><p class="muted">Connect ${platformsLabel}, copy your link, and start asking your AI about your campaigns.</p></div>
+      <div><h1>Overview</h1><p class="muted">Connect ${platformsLabel}, add the server to your AI, and start asking about your campaigns.</p></div>
     </div>
 
     <div class="progress">
       ${step(1, `Connect ${platformsLabel}`, connected ? `Connected: ${connectedLabel}` : p.googleEnabled ? 'Connect at least one platform' : 'Sign in with Facebook', connected, !connected)}
-      ${step(2, 'Copy your MCP link', 'Below, keep it private', used, connected && !used)}
+      ${step(2, 'Connect your AI', 'Server URL or private link below', used, connected && !used)}
       ${step(3, 'Ask your AI', used ? `${p.usage.total} request${p.usage.total === 1 ? '' : 's'} so far` : 'Waiting for first request', used, false)}
     </div>
 
@@ -760,6 +546,8 @@ export function dashboardPage(p: {
       </div>
 
       <aside class="col">
+        ${p.planCard ?? ''}
+        ${p.appsCard ?? ''}
         <div class="card card-pad">
           <h2 style="font-size:16px;margin-bottom:6px">Try asking</h2>
           <p class="small muted" style="margin-bottom:14px">Click to copy, then paste into your assistant.</p>
@@ -772,7 +560,7 @@ export function dashboardPage(p: {
           <h2 style="font-size:16px;margin-bottom:14px">${tools.length > 1 || p.metaTools?.length ? 'Your tools' : 'Your tool'}</h2>
           <div style="display:grid;gap:20px">${[
             p.metaTools?.length ? toolkitDoc(p.metaTools) : toolDoc(TOOL_DOCS.meta),
-            ...tools.filter((t) => t !== TOOL_DOCS.meta).map(toolDoc),
+            ...(p.googleEnabled ? [p.googleTools?.length ? toolkitDoc(p.googleTools, 'Google Ads') : toolDoc(TOOL_DOCS.google)] : []),
           ].join('<hr style="border:0;border-top:1px solid var(--border);margin:0">')}</div>
         </div>
 
@@ -781,69 +569,10 @@ export function dashboardPage(p: {
           <div class="kv">
             <div>${icon('shield', 14)}<span>${TOOLKIT ? 'Create and edit tools change live ads and can spend budget. Your AI client asks you before running them; check each change before approving.' : 'The connector only reads data. It never edits campaigns, changes settings or spends.'}</span></div>
             <div>${icon('lock', 14)}<span>Your ${p.googleEnabled ? 'Meta and Google tokens are' : 'Meta token is'} encrypted at rest.</span></div>
-            <div>${icon('key', 14)}<span>Regenerate your link anytime; the old one stops working instantly.</span></div>
+            <div>${icon('key', 14)}<span>Rotate your private link or revoke an app anytime; access stops instantly.</span></div>
           </div>
         </div>
       </aside>
-    </div>
-  </div>`;
-}
-
-// ============================================================================
-// Admin
-// ============================================================================
-export function adminPage(d: {
-  users: { email: string; created_at: Date; connections: string | null; calls: number; calls30: number; last_call: Date | null }[];
-  tools: { tool_name: string; calls: number; errors: number }[];
-  daily: { day: string; calls: number }[];
-}) {
-  const total = d.tools.reduce((n, t) => n + t.calls, 0);
-  const errors = d.tools.reduce((n, t) => n + t.errors, 0);
-  const connectedUsers = d.users.filter((u) => u.connections).length;
-  const activeUsers = d.users.filter((u) => u.calls30 > 0).length;
-
-  return `<div class="container" style="padding-bottom:64px">
-    <div class="page-head"><div><h1>Admin</h1><p class="muted">Tool usage across all users.</p></div></div>
-    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:24px 0">
-      <div class="stat card" style="box-shadow:none"><div class="v">${d.users.length}</div><div class="l">Users</div></div>
-      <div class="stat card" style="box-shadow:none"><div class="v">${connectedUsers}</div><div class="l">Users connected</div></div>
-      <div class="stat card" style="box-shadow:none"><div class="v">${activeUsers}</div><div class="l">Active (30 days)</div></div>
-      <div class="stat card" style="box-shadow:none"><div class="v">${total.toLocaleString()}</div><div class="l">Tool calls, all time</div></div>
-      <div class="stat card" style="box-shadow:none"><div class="v">${total ? Math.round(((total - errors) / total) * 100) + '%' : '—'}</div><div class="l">Success rate</div></div>
-    </div>
-
-    <div class="dash" style="grid-template-columns:minmax(0,1fr) 340px">
-      <div class="card">
-        <div class="card-head"><h2>Users</h2></div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Email</th><th>Connected</th><th>Calls</th><th>30 days</th><th>Last call</th><th>Joined</th></tr></thead>
-          <tbody>${
-            d.users
-              .map(
-                (u) => `<tr><td><b>${esc(u.email)}</b></td>
-                  <td>${u.connections ? `<span class="badge ok">${esc(u.connections)}</span>` : '<span class="badge">none</span>'}</td>
-                  <td>${u.calls}</td><td>${u.calls30}</td>
-                  <td class="small muted">${u.last_call ? timeAgo(u.last_call) : '—'}</td>
-                  <td class="small muted">${fmtDate(u.created_at)}</td></tr>`,
-              )
-              .join('') || '<tr><td colspan="6" class="empty">No users yet</td></tr>'
-          }</tbody></table></div>
-      </div>
-
-      <div class="col">
-        <div class="card">
-          <div class="card-head"><h2>By tool</h2></div>
-          <div class="table-wrap"><table><thead><tr><th>Tool</th><th>Calls</th><th>Errors</th></tr></thead><tbody>
-          ${d.tools.map((t) => `<tr><td><code>${esc(t.tool_name)}</code></td><td>${t.calls}</td><td>${t.errors}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No calls yet</td></tr>'}
-          </tbody></table></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2>Last 14 days</h2></div>
-          <div class="table-wrap"><table><thead><tr><th>Day</th><th>Calls</th></tr></thead><tbody>
-          ${d.daily.map((r) => `<tr><td>${esc(fmtDate(r.day))}</td><td>${r.calls}</td></tr>`).join('') || '<tr><td colspan="2" class="empty">No calls yet</td></tr>'}
-          </tbody></table></div>
-        </div>
-      </div>
     </div>
   </div>`;
 }

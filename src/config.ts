@@ -21,6 +21,8 @@ const sslSetting = (process.env.DATABASE_SSL ?? (databaseUrl.includes('supabase'
 export const config = {
   port: Number(process.env.PORT ?? 3000),
   baseUrl: (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, ''),
+  /** Public address shown on the marketing site, docs and demo (the production domain). */
+  publicUrl: (process.env.PUBLIC_URL || 'https://mcp.venxr.ai').replace(/\/+$/, ''),
   isProd: process.env.NODE_ENV === 'production',
   databaseUrl,
   databaseSsl: sslSetting === 'require',
@@ -62,6 +64,54 @@ export const config = {
     },
     timeoutMs: 120_000,
   },
+  /** Google Ads tools (google_tools/, Python, ported from venxr_backend-google_ads_mcp_service). */
+  googleTools: {
+    dir: fileURLToPath(new URL('../google_tools', import.meta.url)),
+    port: 8812,
+    get url() {
+      return `http://127.0.0.1:${this.port}/mcp`;
+    },
+    timeoutMs: 120_000,
+  },
+  /** Paddle Billing (Merchant of Record). PADDLE_ENV=sandbox until the account is approved. */
+  paddle: {
+    env: (process.env.PADDLE_ENV === 'production' ? 'production' : 'sandbox') as 'production' | 'sandbox',
+    apiKey: process.env.PADDLE_API_KEY ?? '',
+    clientToken: process.env.PADDLE_CLIENT_TOKEN ?? '',
+    webhookSecret: process.env.PADDLE_WEBHOOK_SECRET ?? '',
+    get apiBase() {
+      return this.env === 'production' ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com';
+    },
+  },
+  /**
+   * RevenueCat: manages subscriptions and entitlements; the payment itself runs on the processor connected
+   * in the RevenueCat dashboard (Paddle, or Stripe via RevenueCat Billing).
+   */
+  revenuecat: {
+    /** Production token of the Web Purchase Link (Funnels → Purchase Links → Share URL: https://pay.rev.cat/<token>/…). */
+    purchaseLinkToken: process.env.REVENUECAT_PURCHASE_LINK_TOKEN ?? '',
+    /** Secret API key (v1) for reading a customer's entitlements and management URL. Server-side only. */
+    secretKey: process.env.REVENUECAT_SECRET_API_KEY ?? '',
+    /** The exact Authorization header value set on the RevenueCat webhook. */
+    webhookAuth: process.env.REVENUECAT_WEBHOOK_AUTH ?? '',
+    /** Optional: HMAC signing secret for X-RevenueCat-Webhook-Signature. */
+    webhookSigningSecret: process.env.REVENUECAT_WEBHOOK_SIGNING_SECRET ?? '',
+    /** Accept SANDBOX purchases (test mode). Defaults to on outside production. */
+    allowSandbox: process.env.REVENUECAT_ALLOW_SANDBOX ? process.env.REVENUECAT_ALLOW_SANDBOX === 'true' : process.env.NODE_ENV !== 'production',
+  },
+  /** Which billing integration the site uses: revenuecat or paddle (direct). */
+  billingProvider: (process.env.BILLING_PROVIDER === 'paddle'
+    ? 'paddle'
+    : process.env.BILLING_PROVIDER === 'revenuecat' || process.env.REVENUECAT_PURCHASE_LINK_TOKEN
+      ? 'revenuecat'
+      : 'paddle') as 'revenuecat' | 'paddle',
+  /** Public company details shown on the website and legal pages. */
+  company: {
+    name: process.env.COMPANY_NAME || 'venxr',
+    legalName: process.env.COMPANY_LEGAL_NAME || 'venxr',
+    supportEmail: process.env.SUPPORT_EMAIL || 'support@venxr.com',
+    address: process.env.COMPANY_ADDRESS || '',
+  },
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
@@ -73,5 +123,6 @@ export const config = {
 export const metaConfigured = () => Boolean(config.meta.appId && config.meta.appSecret);
 /** The full Meta toolkit is on whenever the meta_tools/ folder is present. */
 export const metaToolkitEnabled = () => existsSync(path.join(config.metaTools.dir, 'server.py'));
+export const googleToolkitEnabled = () => existsSync(path.join(config.googleTools.dir, 'server.py'));
 export const googleConfigured = () =>
   Boolean(config.google.clientId && config.google.clientSecret && config.google.developerToken);

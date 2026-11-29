@@ -1,15 +1,75 @@
-# VenXR Ads MCP
+# venxr Ads MCP
 
-A hosted MCP server for Meta Ads and Google Ads.
-Users sign up on the website, connect their Meta and/or Google Ads account, and get **one private MCP link**.
-They can paste that link into Claude, ChatGPT, Gemini, Cursor, or any other MCP client.
-Every tool call is logged in Postgres.
+A hosted MCP server (SaaS) for Meta Ads and Google Ads, with a public website, paid plans and a full call log.
+Users sign up, connect Meta and/or Google Ads, and add **one server URL** to Claude, ChatGPT, Cursor or any MCP client.
+Claude and ChatGPT connect with OAuth (a "Connect" button). Cursor, n8n and scripts use a private link or API token.
+Every tool call is traced in Postgres: arguments, response, the platform API calls it made, client, account, duration.
 
 ```
-User ──► website (signup, connect Meta/Google via OAuth) ──► gets https://your-app/mcp/vxr_xxx
-AI client (Claude / ChatGPT / Gemini / Cursor) ──POST──► /mcp/vxr_xxx ──► tool ──► Meta Graph API / Google Ads API
-                                                                        └─► tool_calls table (usage tracking)
+User ──► website (signup, pricing + Paddle checkout, connect Meta/Google via OAuth, pick ad accounts)
+AI client ──POST /mcp (OAuth bearer) or /mcp/vxr_xxx──► plan checks (monthly calls, enabled accounts)
+          ──► meta_tools (127.0.0.1:8811) ──► Meta Graph API
+          ──► google_tools (127.0.0.1:8812) ──► Google Ads API
+          └─► tool_calls (trace: args, response, _upstream_calls, client, account, status success/error/blocked)
 ```
+
+## What's in the product
+
+| Area | Where | Notes |
+|---|---|---|
+| Website | `/`, `/pricing`, `/docs`, `/security`, `/privacy`, `/terms`, `/refunds`, `/data-deletion` | `src/pages.ts`. Legal pages are templates: have a lawyer review them. |
+| Plans | `src/plans.ts` | Free $0 (50 calls, 1 account), Starter $29 (1,000 / 3), Pro $79 (5,000 / 10), Agency $199 (25,000 / 30). Yearly = 10× monthly. |
+| Billing | `src/billing.ts`, `/webhooks/paddle` (default) · `src/revenuecat.ts`, `/webhooks/revenuecat` | **Paddle** (`BILLING_PROVIDER=paddle`, default): Merchant of Record, USD, global tax, overlay checkout, customer portal. RevenueCat (`BILLING_PROVIDER=revenuecat`) is also built, for when mobile apps are added. |
+| Plan limits | `src/usage.ts`, `src/mcp/server.ts` | Monthly call quota (calendar month, UTC) and ad-account limit; blocked calls are logged as `blocked` and don't count. |
+| MCP OAuth 2.1 | `src/oauthServer.ts` | Dynamic client registration, PKCE, consent screen at `/oauth/consent`, rotating refresh tokens. |
+| Call tracing | `/dashboard/activity`, `/admin/calls` | List with filters + per-call trace (arguments, response, upstream API calls). Retention by plan. |
+| Google Ads tools | `google_tools/` | 91 tools ported from `venxr_backend-google_ads_mcp_service` (account-access guard and Redis removed, tracing fixed). |
+| Meta data deletion | `POST /meta/data-deletion` | Meta's signed_request callback; set it in the Meta app's settings. |
+
+### Billing setup with Paddle (default, `BILLING_PROVIDER=paddle`)
+1. Create a Paddle account: sandbox at sandbox-vendors.paddle.com (instant) for testing, vendors.paddle.com for live (needs website review: the pricing, terms, privacy and refund pages are what they check).
+2. Developer tools → Authentication: create an API key (`PADDLE_API_KEY`) and a client-side token (`PADDLE_CLIENT_TOKEN`).
+3. `npm run paddle:setup` creates the Starter/Pro/Agency products with monthly and yearly USD prices and prints the `PADDLE_PRICE_*` lines for `.env`.
+4. Developer tools → Notifications: add `{BASE_URL}/webhooks/paddle` with the `subscription.*` events, and put its secret in `PADDLE_WEBHOOK_SECRET`. Paddle needs a public HTTPS URL for this.
+5. Set the default payment link / approved domain to your site, then switch `PADDLE_ENV=production` with live keys.
+
+### Billing with RevenueCat (optional, for mobile apps later)
+RevenueCat manages subscriptions; the card payment runs on the processor you connect inside RevenueCat.
+**Use Paddle as that processor** if you sell from India: Paddle is the Merchant of Record (it handles tax and invoices).
+RevenueCat's own billing (RevenueCat Billing) needs a Stripe account and can't charge customers located in India.
+
+How it works:
+- **Checkout:** `/pricing` → `/billing/checkout?plan=pro&interval=year` → RevenueCat Web Purchase Link
+  `https://pay.rev.cat/<token>/<user id>?package_id=pro_annual&email=…` → processor checkout → back to `/dashboard/billing?checkout=success`.
+- **Plan access:** our users.id is the RevenueCat `app_user_id`. On every webhook (and on return from checkout) we read the
+  customer from RevenueCat (`GET /v1/subscribers/{id}`) and store their plan in `subscriptions` (provider `revenuecat`).
+  The highest active entitlement wins: `agency` > `pro` > `starter`. Billing issues show as "payment failed"; cancellations
+  keep access until the period ends.
+- **Manage billing:** opens the customer's `management_url` (Paddle's customer portal, or RevenueCat's for Stripe).
+  Plan changes also happen there, so a customer never ends up with two subscriptions.
+- **Webhooks:** checked against the Authorization header you set (and the HMAC signature if you set a signing secret),
+  stored once per event id, and retried safely if processing failed.
+
+Setup (about 20 minutes):
+1. **Paddle:** create a Paddle Billing account (sandbox first: sandbox-vendors.paddle.com). Create three products with
+   monthly and yearly USD prices (Starter $29 / $290, Pro $79 / $790, Agency $199 / $1,990) – `npm run paddle:setup` does this.
+   Create an API key with the *Customer portal sessions* write permission and no expiry.
+2. **RevenueCat → Project → Apps & providers:** add a **Web** config with **Paddle** and paste the Paddle API key.
+   Import the six products.
+3. **Entitlements:** create `starter`, `pro` and `agency`, and attach each plan's two products.
+4. **Offering:** create one offering (make it current) with six packages named `starter_monthly`, `starter_annual`,
+   `pro_monthly`, `pro_annual`, `agency_monthly`, `agency_annual`. (Other names work: set `REVENUECAT_PACKAGE_*`.)
+5. **Funnels → Purchase Links:** create a link for that offering. Set the success action to
+   **Redirect to a custom success page** → `{BASE_URL}/dashboard/billing?checkout=success`.
+   Copy the production token from the Share URL (`https://pay.rev.cat/<token>/…`) into `REVENUECAT_PURCHASE_LINK_TOKEN`.
+6. **API key:** Project settings → API keys → create a **secret** key (v1) → `REVENUECAT_SECRET_API_KEY`.
+7. **Webhook:** Integrations → Webhooks → URL `{BASE_URL}/webhooks/revenuecat`, Authorization header = a long random
+   string, also saved as `REVENUECAT_WEBHOOK_AUTH`. Send a test event; `/admin/billing` shows it.
+8. **Paddle domain approval** (production only): approve your domain and `pay.rev.cat` in Paddle.
+9. Set `BILLING_PROVIDER=revenuecat`, restart, and check **Admin → System → Billing (RevenueCat)**.
+
+Test with sandbox purchases first (`REVENUECAT_ALLOW_SANDBOX=true`, the default outside production). In production,
+sandbox purchases never unlock a plan.
 
 ## Tools
 
@@ -115,21 +175,23 @@ Set `BASE_URL` to the public URL and `NODE_ENV=production`.
 
 ## Connecting AI clients
 
-The dashboard shows each user's link and step-by-step instructions:
+The dashboard and `/docs` show step-by-step instructions:
 
-- **Claude**: Settings → Connectors → Add custom connector → paste the link. For Claude Code: `claude mcp add --transport http venxr-ads <link>`.
-- **ChatGPT**: Settings → Apps & Connectors → Advanced → Developer mode → Create. Paste the link and choose **No authentication**.
-- **Gemini CLI**: add `{"mcpServers":{"venxr-ads":{"httpUrl":"<link>"}}}` to `~/.gemini/settings.json`.
-- **Cursor / VS Code**: add `{"mcpServers":{"venxr-ads":{"url":"<link>"}}}`.
+- **Claude**: Settings → Connectors → Add custom connector → paste `{BASE_URL}/mcp` → Connect (OAuth). Claude Code: `claude mcp add --transport http venxr-ads {BASE_URL}/mcp`, then `/mcp` → Authenticate.
+- **ChatGPT**: Settings → Apps & Connectors → Advanced → Developer mode → Create. Paste `{BASE_URL}/mcp` and choose **OAuth**.
+- **Gemini CLI**: add `{"mcpServers":{"venxr-ads":{"httpUrl":"<private link>"}}}` to `~/.gemini/settings.json`.
+- **Cursor / VS Code**: add `{"mcpServers":{"venxr-ads":{"url":"<private link>"}}}`.
 - **Header auth**: send `POST /mcp` with `Authorization: Bearer vxr_...`.
+
+OAuth needs a public HTTPS `BASE_URL` for Claude.ai and ChatGPT (their servers call your `/token` endpoint); localhost only works with local clients like Claude Code.
 
 ## Tool-call tracking
 
-Every call writes a row to `tool_calls` with the user, link, tool, platform, success/error, duration, arguments, client user-agent and timestamp.
+Every call writes a row to `tool_calls`: user, auth kind (`link`/`oauth`) and OAuth client name, tool, platform, ad account, status (`success`/`error`/`blocked`), duration, arguments, a truncated and secret-scrubbed response, `upstream_calls` (each Graph / Google Ads API request the tool made, tokens redacted), client user-agent and a request id.
 
 Where to see usage:
-- **Users**: their counts and recent calls are on `/dashboard`.
-- **Admins**: emails listed in `ADMIN_EMAILS` (or users with `is_admin = true`) can see every user's usage on `/admin`.
+- **Users**: `/dashboard` (plan meter, recent calls) and `/dashboard/activity` (filterable log, click a row for the full trace). History shown: Free 7 days, Starter 30, Pro 90, Agency 365. Rows older than 400 days are purged daily.
+- **Admins**: emails listed in `ADMIN_EMAILS` (or users with `is_admin = true`) get `/admin` (users, plans, approximate MRR) and `/admin/calls` (every call across users).
 - **SQL**: query the `tool_call_daily_usage` view, for example:
   ```sql
   select u.email, sum(calls) from tool_call_daily_usage d join users u on u.id = d.user_id
@@ -152,18 +214,30 @@ Keep the same `ENCRYPTION_KEY`, otherwise stored tokens and links can't be decry
 
 - The MCP link is a bearer secret. Anyone who has it can read that user's campaigns. Users can **Regenerate** it on the dashboard, which immediately revokes the old one.
 - Session cookies are `HttpOnly` and `SameSite=Lax`, which blocks cross-site form POSTs. OAuth uses a random `state` checked on the callback.
-- Possible upgrade: implement MCP's OAuth 2.1 authorization flow. Clients would then sign the user in instead of relying on a secret URL.
+- MCP OAuth: access tokens last 1 hour, refresh tokens 90 days and rotate on every use; tokens and codes are stored as SHA-256 hashes. Users can revoke an app on the dashboard.
+- Login and signup are rate-limited (20 attempts / 15 minutes per IP). Security headers (nosniff, frame deny, HSTS in production) are set on every response.
+- Paddle webhooks are verified with HMAC-SHA256 and a 5-minute timestamp window; events are stored once (idempotent).
+- If you use Supabase, set `DATABASE_SSL=require`.
 
 ## Project layout
 
 ```
 migrations/001_init.sql      schema: users, sessions, connections, mcp_tokens, tool_calls (+ usage view)
 src/index.ts                 server bootstrap (runs migrations, mounts routes)
-src/mcp/route.ts             /mcp endpoint (Streamable HTTP, auth by link secret)
-src/mcp/server.ts            tool list/call handlers (Meta toolkit proxy + built-in tools) + tool-call tracking
-src/mcp/metaUpstream.ts      client for the meta_tools helper (tools/list cache, tools/call, result cleanup)
-src/metaMcpProcess.ts        starts/stops the meta_tools helper process
-meta_tools/                  the 86 Meta tools (Python, FastMCP)
+migrations/003_*.sql         subscriptions, billing_events, oauth_*, tool_calls trace columns, deletion_requests
+src/mcp/route.ts             /mcp endpoint (Streamable HTTP, auth by OAuth bearer or link secret)
+src/mcp/server.ts            tool list/call handlers (Meta + Google toolkit proxy, built-in fallbacks), plan checks, tracing
+src/mcp/metaUpstream.ts      client for both tool helpers (tools/list cache, tools/call, result cleanup, _upstream_calls)
+src/metaMcpProcess.ts        starts/stops/restarts the meta_tools and google_tools helper processes
+src/oauthServer.ts           MCP OAuth 2.1 authorization server (DCR, PKCE, consent, token rotation)
+src/plans.ts                 plans, limits, Paddle price IDs
+src/billing.ts               Paddle webhooks, subscriptions, customer portal, plan changes
+src/usage.ts                 quotas, ad-account selection, call log queries, secret scrubbing
+src/pages.ts                 public website (landing, pricing, docs, security, legal, consent)
+src/appPages.ts              accounts, activity + call trace, billing pages
+meta_tools/                  the Meta tools (Python, FastMCP)
+google_tools/                the 91 Google Ads tools (Python, FastMCP, google-ads client)
+scripts/paddle-setup.mjs     creates Paddle products and prices
 src/providers/meta.ts        Meta OAuth + Graph API (ad accounts, campaigns)
 src/providers/google.ts      Google OAuth + Google Ads API (account discovery incl. MCC, campaigns)
 src/routes/web.ts            signup/login/dashboard/admin

@@ -1,5 +1,6 @@
-// One-time setup for the Meta tools (meta_tools/, Python 3.11+):
-// creates .venv-meta-mcp next to this project and installs meta_tools/requirements.txt into it.
+// One-time setup for the Python tool helpers (meta_tools/ and google_tools/, Python 3.11+):
+// creates .venv-meta-mcp next to this project and installs both helpers' requirements into it.
+// The two requirement files pin every shared package to the same version, so one venv holds both.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -24,5 +25,6 @@ if (!existsSync(venvPython)) {
     process.exit(1);
   }
 }
-if (!run(venvPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '-q', '-r', path.join(root, 'meta_tools', 'requirements.txt')])) process.exit(1);
-console.log('Meta tools ready. Start the app with: npm run dev');
+const reqs = ['meta_tools', 'google_tools'].flatMap((dir) => ['-r', path.join(root, dir, 'requirements.txt')]);
+if (!run(venvPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '-q', ...reqs])) process.exit(1);
+console.log('Meta and Google tools ready. Start the app with: npm run dev');

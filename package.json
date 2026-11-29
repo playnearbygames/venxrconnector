@@ -10,7 +10,8 @@
     "migrate": "tsx src/migrate.ts",
     "migrate:prod": "node dist/migrate.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "setup:meta-tools": "node scripts/setup-meta-tools.mjs"
+    "setup:meta-tools": "node scripts/setup-meta-tools.mjs",
+    "paddle:setup": "node scripts/paddle-setup.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -18,6 +19,7 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.2.1",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },

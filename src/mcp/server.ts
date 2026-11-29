@@ -1,39 +1,44 @@
+import { randomUUID } from 'node:crypto';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { config, metaToolkitEnabled } from '../config.js';
+import { config, googleToolkitEnabled, metaToolkitEnabled } from '../config.js';
 import { decrypt } from '../crypto.js';
-import {
-  type Connection,
-  type Platform,
-  getConnection,
-  markNeedsReconnect,
-  recordToolCall,
-} from '../repo.js';
+import { type Connection, type Platform, getConnection, markNeedsReconnect, recordToolCall } from '../repo.js';
 import { ProviderError } from '../providers/common.js';
 import { metaGetCampaigns } from '../providers/meta.js';
 import { googleGetCampaigns } from '../providers/google.js';
 import { googleAccessToken } from '../connections.js';
-import { UpstreamUnavailable, callUpstreamTool, upstreamTools } from './metaUpstream.js';
+import { planFor } from '../billing.js';
+import { accountsFor, accountsInArgs, callsThisMonth, responseForLog, scrub } from '../usage.js';
+import { type HelperPlatform, UpstreamUnavailable, callUpstreamTool, upstreamTools } from './metaUpstream.js';
 
 export interface McpContext {
   userId: string;
-  tokenId: string;
+  authKind: 'link' | 'oauth';
+  /** mcp_tokens.id when the client used the private link / API token. */
+  tokenId: string | null;
+  /** oauth_tokens.id and the client's registered name when it connected over OAuth. */
+  oauthTokenId: string | null;
+  oauthClient: string | null;
   userAgent: string | null;
 }
 
-/** Shown to the model when the user hasn't connected (or must reconnect) a platform. */
+/** Shown to the model when the user must do something (connect, reconnect, upgrade, enable an account). */
 class UserActionRequired extends Error {}
+/** Plan limit hit: the call is recorded as "blocked" and doesn't count against the quota. */
+class Blocked extends UserActionRequired {}
 
 const dashboardUrl = () => `${config.baseUrl}/dashboard`;
+const pricingUrl = () => `${config.baseUrl}/pricing`;
 
 // ============================================================================
 // Tracking
 // ============================================================================
 
-/** Tool arguments as stored in tool_calls: long strings (e.g. base64 image uploads) are cut down. */
+/** Tool arguments as stored in tool_calls: long strings (e.g. base64 uploads) are cut down, secrets scrubbed. */
 function argsForLog(args: unknown): unknown {
-  if (typeof args === 'string') return args.length > 500 ? `${args.slice(0, 80)}… [${args.length} chars]` : args;
+  if (typeof args === 'string') return args.length > 500 ? `${args.slice(0, 80)}… [${args.length} chars]` : scrub(args);
   if (Array.isArray(args)) return args.slice(0, 200).map(argsForLog);
   if (args && typeof args === 'object') return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, argsForLog(v)]));
   return args;
@@ -41,43 +46,75 @@ function argsForLog(args: unknown): unknown {
 
 const textResult = (text: string, isError = false): CallToolResult => ({ ...(isError && { isError: true }), content: [{ type: 'text', text }] });
 
+type Outcome = { result: CallToolResult; error: string | null; upstreamCalls?: unknown[] | null } | { data: unknown };
+
 /**
- * Runs a tool call and records it in `tool_calls` (success/error, duration, args). Errors come back to
- * the model as readable tool errors instead of protocol failures.
- * `fn` returns either plain data (local tools) or a finished result plus its error, if any (proxied tools).
+ * Runs a tool call through the plan checks and records it in `tool_calls`: who, which client, which ad
+ * account, arguments, response (truncated, scrubbed), the platform API calls it made, duration and outcome.
+ * Errors come back to the model as readable tool errors instead of protocol failures.
  */
-async function tracked(
-  ctx: McpContext,
-  toolName: string,
-  platform: Platform,
-  args: unknown,
-  fn: () => Promise<{ result: CallToolResult; error: string | null } | { data: unknown }>,
-): Promise<CallToolResult> {
+async function tracked(ctx: McpContext, toolName: string, platform: Platform, args: Record<string, unknown>, fn: () => Promise<Outcome>): Promise<CallToolResult> {
   const started = Date.now();
+  const requestId = randomUUID();
+  const accounts = accountsInArgs(args);
   let result: CallToolResult;
   let errorMessage: string | null = null;
+  let upstreamCalls: unknown[] | null = null;
+  let blocked = false;
   try {
+    await enforcePlan(ctx.userId, accounts);
     const out = await fn();
     if ('data' in out) result = textResult(JSON.stringify(out.data, null, 2));
-    else ({ result, error: errorMessage } = out);
+    else ({ result, error: errorMessage } = out), (upstreamCalls = out.upstreamCalls ?? null);
   } catch (err) {
+    blocked = err instanceof Blocked;
     errorMessage = (err as Error).message;
     result = textResult(errorMessage, true);
     if (!(err instanceof UserActionRequired) && !(err instanceof ProviderError) && !(err instanceof UpstreamUnavailable))
       console.error(`[mcp] ${toolName}`, err);
   }
+  const { body, bytes } = responseForLog(result.content);
   await recordToolCall({
     userId: ctx.userId,
     tokenId: ctx.tokenId,
+    oauthTokenId: ctx.oauthTokenId,
+    oauthClient: ctx.oauthClient,
+    authKind: ctx.authKind,
+    requestId,
     toolName,
     platform,
-    status: errorMessage ? 'error' : 'success',
+    status: blocked ? 'blocked' : errorMessage ? 'error' : 'success',
     durationMs: Date.now() - started,
-    errorMessage: errorMessage?.slice(0, 2000) ?? null,
+    errorMessage: errorMessage ? scrub(errorMessage).slice(0, 2000) : null,
     args: argsForLog(args),
     userAgent: ctx.userAgent,
+    accountId: accounts[0] ?? null,
+    responseBody: body,
+    responseBytes: bytes,
+    upstreamCalls,
   }).catch((e) => console.error('[mcp] failed to record tool call', e));
   return result;
+}
+
+/** Monthly call quota and ad-account limit for the user's plan. */
+async function enforcePlan(userId: string, accounts: string[]) {
+  const { plan } = await planFor(userId);
+  const used = await callsThisMonth(userId);
+  if (used >= plan.calls)
+    throw new Blocked(
+      `Monthly limit reached: ${plan.name} plan includes ${plan.calls.toLocaleString()} tool calls per month and ${used.toLocaleString()} have been used. ` +
+        `Tell the user they can upgrade at ${pricingUrl()} (the limit resets on the 1st of the month, UTC).`,
+    );
+  if (!accounts.length) return;
+  const rows = await accountsFor(userId, plan);
+  const enabled = new Set(rows.filter((r) => r.enabled).map((r) => r.id));
+  const known = new Set(rows.map((r) => r.id));
+  const off = accounts.filter((a) => known.has(a) && !enabled.has(a));
+  if (off.length)
+    throw new Blocked(
+      `Ad account ${off.join(', ')} is not enabled for AI access. The ${plan.name} plan allows ${plan.accounts} ad account${plan.accounts === 1 ? '' : 's'}. ` +
+        `Tell the user to enable it at ${dashboardUrl()}/accounts or upgrade at ${pricingUrl()}.`,
+    );
 }
 
 // ============================================================================
@@ -113,8 +150,19 @@ async function metaToken(conn: Connection): Promise<string> {
   return decrypt(conn.access_token_enc);
 }
 
+/** The Google tools helper builds its own client from the user's refresh token. */
+async function googleRefreshToken(conn: Connection): Promise<string> {
+  if (!conn.refresh_token_enc) {
+    await markNeedsReconnect(conn.id, 'No Google refresh token stored');
+    throw new UserActionRequired(`The Google Ads connection needs to be reconnected at ${dashboardUrl()}`);
+  }
+  return decrypt(conn.refresh_token_enc);
+}
+
+const PLATFORM_LABEL: Record<HelperPlatform, string> = { meta: 'Meta Ads', google: 'Google Ads' };
+
 // ============================================================================
-// Built-in tools (used when the Meta tools service is off or unreachable, plus Google)
+// Built-in fallback tools (used when a tools helper is off or unreachable)
 // ============================================================================
 
 interface LocalTool {
@@ -124,26 +172,10 @@ interface LocalTool {
   run: (ctx: McpContext, args: any) => Promise<unknown>;
 }
 
-function localTool(
-  name: string,
-  platform: Platform,
-  meta: { title: string; description: string },
-  shape: z.ZodRawShape,
-  run: LocalTool['run'],
-): LocalTool {
+function localTool(name: string, platform: Platform, meta: { title: string; description: string }, shape: z.ZodRawShape, run: LocalTool['run']): LocalTool {
   const schema = z.object(shape);
   const { $schema: _ignored, ...inputSchema } = z.toJSONSchema(schema) as Record<string, unknown>;
-  return {
-    platform,
-    schema,
-    run,
-    tool: {
-      name,
-      ...meta,
-      inputSchema: inputSchema as Tool['inputSchema'],
-      annotations: { readOnlyHint: true, openWorldHint: true },
-    },
-  };
+  return { platform, schema, run, tool: { name, ...meta, inputSchema: inputSchema as Tool['inputSchema'], annotations: { readOnlyHint: true, openWorldHint: true } } };
 }
 
 const META_CAMPAIGNS = localTool(
@@ -210,42 +242,40 @@ const GOOGLE_CAMPAIGNS = localTool(
 // Server
 // ============================================================================
 
-/** Meta tools come from the Meta tools service when it's configured and reachable, else the built-in one. */
+type Upstream = { platform: HelperPlatform; tools: Tool[]; names: Set<string> };
+
+/** Tools come from the helpers when they're reachable; otherwise each platform falls back to its built-in tool. */
 async function catalog() {
-  const upstream = metaToolkitEnabled() ? await upstreamTools() : null;
-  const local: LocalTool[] = [...(upstream ? [] : [META_CAMPAIGNS]), ...(config.enableGoogle ? [GOOGLE_CAMPAIGNS] : [])];
-  return { upstream, local };
+  const [meta, google] = await Promise.all([
+    metaToolkitEnabled() ? upstreamTools('meta') : null,
+    config.enableGoogle && googleToolkitEnabled() ? upstreamTools('google') : null,
+  ]);
+  const upstreams: Upstream[] = [];
+  if (meta) upstreams.push({ platform: 'meta', ...meta });
+  if (google) upstreams.push({ platform: 'google', ...google });
+  const local: LocalTool[] = [...(meta ? [] : [META_CAMPAIGNS]), ...(config.enableGoogle && !google ? [GOOGLE_CAMPAIGNS] : [])];
+  return { upstreams, local };
 }
 
-const INSTRUCTIONS_TOOLKIT =
-  "Tools for the user's connected Meta (Facebook/Instagram) ad accounts: list accounts, campaigns, ad sets, ads and creatives; " +
-  'read performance insights; search targeting; and create or update campaigns, ad sets, ads, creatives and budgets. ' +
-  'Create/update tools change live ads and can spend money: confirm the exact change with the user before calling one. ' +
-  'If a tool returns error "account_not_granted", tell the user; do not retry with another account.';
+const INSTRUCTIONS =
+  "Tools for the user's connected ad accounts (Meta: Facebook/Instagram; Google Ads when connected): list accounts, campaigns, " +
+  'ad sets / ad groups, ads, creatives, keywords and audiences; read performance insights; and create or update campaigns, ads and budgets. ' +
+  'Create/update/pause/remove tools change live ads and can spend money: always confirm the exact change with the user before calling one, ' +
+  'and create new campaigns paused unless the user explicitly asks otherwise. If a tool says an account is not enabled or a limit was reached, ' +
+  'tell the user exactly what it says; do not retry with another account.';
 
 export function buildMcpServer(ctx: McpContext): Server {
-  const toolkit = metaToolkitEnabled();
-  const server = new Server(
-    { name: 'venxr-ads', version: '1.1.0' },
-    {
-      capabilities: { tools: {} },
-      instructions: toolkit
-        ? INSTRUCTIONS_TOOLKIT + (config.enableGoogle ? ' Use google_ads_get_campaigns for Google Ads.' : '')
-        : config.enableGoogle
-          ? "Read-only access to the user's connected ad accounts. Use meta_get_campaigns for Facebook/Instagram (Meta) ads and google_ads_get_campaigns for Google Ads."
-          : "Read-only access to the user's connected Meta (Facebook/Instagram) ad accounts. Use meta_get_campaigns to list their campaigns.",
-    },
-  );
+  const server = new Server({ name: 'venxr-ads', version: '2.0.0' }, { capabilities: { tools: {} }, instructions: INSTRUCTIONS });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const { upstream, local } = await catalog();
-    return { tools: [...(upstream?.tools ?? []), ...local.map((t) => t.tool)] };
+    const { upstreams, local } = await catalog();
+    return { tools: [...upstreams.flatMap((u) => u.tools), ...local.map((t) => t.tool)] };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const name = req.params.name;
     const args = (req.params.arguments ?? {}) as Record<string, unknown>;
-    const { upstream, local } = await catalog();
+    const { upstreams, local } = await catalog();
 
     const own = local.find((t) => t.tool.name === name);
     if (own) {
@@ -256,20 +286,27 @@ export function buildMcpServer(ctx: McpContext): Server {
       });
     }
 
-    if (upstream?.names.has(name)) {
-      return tracked(ctx, name, 'meta', args, async () => {
-        const conn = await requireConnection(ctx.userId, 'meta', 'Meta Ads');
-        const out = await callUpstreamTool(name, args, { metaToken: await metaToken(conn) });
+    const up = upstreams.find((u) => u.names.has(name));
+    if (up) {
+      const label = PLATFORM_LABEL[up.platform];
+      return tracked(ctx, name, up.platform, args, async () => {
+        const conn = await requireConnection(ctx.userId, up.platform, label);
+        const token = up.platform === 'meta' ? await metaToken(conn) : await googleRefreshToken(conn);
+        const out = await callUpstreamTool(up.platform, name, args, token);
         if (out.reconnect) {
-          await markNeedsReconnect(conn.id, out.error ?? 'Meta token rejected');
-          return { result: textResult(`${out.error}\nThe Meta Ads connection needs to be reconnected at ${dashboardUrl()}`, true), error: out.error };
+          await markNeedsReconnect(conn.id, out.error ?? `${label} token rejected`);
+          return {
+            result: textResult(`${out.error}\nThe ${label} connection needs to be reconnected at ${dashboardUrl()}`, true),
+            error: out.error,
+            upstreamCalls: out.upstreamCalls,
+          };
         }
         return out;
       });
     }
 
-    if (toolkit && !upstream && name.startsWith('meta_'))
-      return textResult('The Meta tools service is temporarily unavailable. Try again in a minute.', true);
+    if (name.startsWith('meta_') || name.startsWith('google_ads_'))
+      return textResult('That tool is temporarily unavailable. Try again in a minute.', true);
     return textResult(`Unknown tool: ${name}`, true);
   });
 
