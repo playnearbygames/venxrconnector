@@ -77,7 +77,7 @@ export const PALETTES = {
 export type PaletteName = keyof typeof PALETTES;
 
 /** The palette used when PALETTE isn't set in .env. */
-const DEFAULT_PALETTE: PaletteName = 'clay';
+const DEFAULT_PALETTE: PaletteName = 'graphite';
 
 export const isPalette = (v: unknown): v is PaletteName => typeof v === 'string' && v in PALETTES;
 export const ACTIVE_PALETTE: PaletteName = isPalette(process.env.PALETTE) ? process.env.PALETTE : DEFAULT_PALETTE;
