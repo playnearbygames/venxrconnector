@@ -7,7 +7,11 @@ export type Platform = 'meta' | 'google';
 export interface User {
   id: string;
   email: string;
-  password_hash: string;
+  /** Null for accounts created through a social login that never set a password. */
+  password_hash: string | null;
+  email_verified_at: Date | null;
+  name: string | null;
+  avatar_url: string | null;
   is_admin: boolean;
   suspended_at: Date | null;
   suspended_reason: string | null;

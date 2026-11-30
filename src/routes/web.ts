@@ -2,7 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { rateLimit } from 'express-rate-limit';
 import { createHmac, randomBytes } from 'node:crypto';
 import { config, googleConfigured, googleToolkitEnabled, metaConfigured, metaToolkitEnabled } from '../config.js';
-import { decrypt, hashPassword, safeEqual, verifyPassword } from '../crypto.js';
+import { decrypt, safeEqual } from '../crypto.js';
 import { query } from '../db.js';
 import { ProviderError } from '../providers/common.js';
 import { metaListAdAccounts } from '../providers/meta.js';
@@ -12,13 +12,10 @@ import { upstreamTools } from '../mcp/metaUpstream.js';
 import {
   type User,
   createSession,
-  createUser,
   deleteConnection,
   deleteMetaConnectionsByExternalId,
-  deleteSession,
   deleteUser,
   findSessionUser,
-  findUserByEmail,
   getConnection,
   getOrCreateMcpSecret,
   isAdmin,
@@ -34,7 +31,8 @@ import { activeSubscription, changePlan, customerPortalUrl, handlePaddleEvent, l
 import { type Interval, type PlanId, PAID_PLANS, PLANS, billingConfigured, priceIdFor } from '../plans.js';
 import { accountsFor, callStats, callsThisMonth, getCall, listCalls, retentionFor, saveEnabledAccounts, toolNamesUsed } from '../usage.js';
 import { completeAuthorization, listOAuthApps, loadPendingAuthorization, revokeOAuthApp } from '../oauthServer.js';
-import { authPage, dashboardPage, esc, fmtDate, layout, type AppSection, type SiteSection } from '../views.js';
+import { dashboardPage, esc, fmtDate, layout, type AppSection, type SiteSection } from '../views.js';
+import { verifyBanner } from '../authPages.js';
 import { adminApps, adminBilling, adminConnections, adminOverview, adminSystem, adminUsage as adminUsageStats, adminUserDetail, adminUsers } from '../admin.js';
 import { type AdminTab, type UserFilters, adminAppsPage, adminBillingPage, adminConnectionsPage, adminOverviewPage, adminShell, adminSystemPage, adminUsagePage, adminUserPage, adminUsersPage } from '../adminPages.js';
 import { isPalette } from '../theme.js';
@@ -56,7 +54,7 @@ import {
 } from '../pages.js';
 import { accountsPage, activityPage, appsCard, billingPage, callDetailPage, planUsageCard } from '../appPages.js';
 
-const SESSION_COOKIE = 'sid';
+export const SESSION_COOKIE = 'sid';
 
 // ---------- session middleware ----------
 export async function loadUser(req: Request, res: Response, next: NextFunction) {
@@ -70,12 +68,12 @@ export function requireUser(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-const currentUser = (res: Response) => res.locals.user as User;
+export const currentUser = (res: Response) => res.locals.user as User;
 
 /** Only same-site relative paths, so `next` can't be used for an open redirect. */
-const safeNext = (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) ? v : '/dashboard');
+export const safeNext = (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) ? v : '/dashboard');
 
-function render(
+export function render(
   res: Response,
   req: Request,
   title: string,
@@ -84,6 +82,7 @@ function render(
   extra: { site?: boolean; head?: string; description?: string } = {},
 ) {
   const user = (res.locals.user as User | null) ?? null;
+  if (user && !user.email_verified_at && !extra.site && active && active !== 'account') body = verifyBanner(user.email) + body;
   res.type('html').send(
     layout(title, body, {
       user,
@@ -100,7 +99,7 @@ function render(
   );
 }
 
-async function startSession(res: Response, userId: string) {
+export async function startSession(res: Response, userId: string) {
   const raw = await createSession(userId);
   res.cookie(SESSION_COOKIE, raw, {
     httpOnly: true,
@@ -110,7 +109,6 @@ async function startSession(res: Response, userId: string) {
   });
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BRAND = config.company.name;
 
 async function toolNames() {
@@ -176,43 +174,6 @@ export function webRouter() {
     const code = typeof req.query.code === 'string' ? req.query.code : undefined;
     const found = code ? (await query('select status from deletion_requests where confirmation_code = $1', [code]))[0] : null;
     render(res, req, `Data deletion · ${BRAND}`, dataDeletionPage(code, found?.status), undefined, { site: true });
-  });
-
-  // ================= Auth =================
-  r.get('/signup', (req, res) => render(res, req, 'Sign up', authPage('signup', '', safeNext(req.query.next))));
-  r.post('/signup', authLimiter, form, async (req, res) => {
-    const next = safeNext(req.body.next);
-    const back = (err: string) => res.redirect(`/signup?next=${encodeURIComponent(next)}&err=${encodeURIComponent(err)}`);
-    const email = String(req.body.email ?? '').trim().toLowerCase();
-    const password = String(req.body.password ?? '');
-    if (!EMAIL_RE.test(email)) return back('Please enter a valid email');
-    if (password.length < 8) return back('Password must be at least 8 characters');
-    if (req.body.terms !== 'on') return back('Please accept the terms of service and privacy policy');
-    if (await findUserByEmail(email)) return res.redirect(`/login?next=${encodeURIComponent(next)}&err=${encodeURIComponent('Account already exists, please log in')}`);
-    const user = await createUser(email, await hashPassword(password));
-    await startSession(res, user!.id);
-    res.redirect(next);
-  });
-
-  r.get('/login', (req, res) => render(res, req, 'Log in', authPage('login', '', safeNext(req.query.next))));
-  r.post('/login', authLimiter, form, async (req, res) => {
-    const next = safeNext(req.body.next);
-    const email = String(req.body.email ?? '').trim().toLowerCase();
-    const user = await findUserByEmail(email);
-    if (!user || !(await verifyPassword(String(req.body.password ?? ''), user.password_hash)))
-      return res.redirect(`/login?next=${encodeURIComponent(next)}&err=${encodeURIComponent('Wrong email or password')}`);
-    if (user.suspended_at)
-      return res.redirect(`/login?err=${encodeURIComponent(`This account is suspended. Contact ${config.company.supportEmail} for help.`)}`);
-    await startSession(res, user.id);
-    res.redirect(next);
-  });
-
-  r.post('/logout', form, async (req, res) => {
-    const raw = req.cookies?.[SESSION_COOKIE];
-    if (raw) await deleteSession(raw);
-    res.clearCookie(SESSION_COOKIE);
-    const next = typeof req.body?.next === 'string' ? safeNext(req.body.next) : null;
-    res.redirect(next ? `/login?next=${encodeURIComponent(next)}` : '/');
   });
 
   // ================= MCP OAuth consent =================

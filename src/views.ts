@@ -84,7 +84,7 @@ document.addEventListener('click', async (e) => {
 // ============================================================================
 // Layout
 // ============================================================================
-export type AppSection = 'dashboard' | 'accounts' | 'activity' | 'billing' | 'admin';
+export type AppSection = 'dashboard' | 'accounts' | 'activity' | 'billing' | 'account' | 'admin';
 export type SiteSection = 'product' | 'pricing' | 'docs' | 'security';
 
 interface LayoutOpts {
@@ -115,7 +115,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}) {
   const a = (href: string, label: string, key: string, cls = '') => `<a class="link ${cls} ${active === key ? 'active' : ''}" href="${href}">${label}</a>`;
   const siteLinks = `${a('/#product', 'Product', 'product', 'hide-sm')}${a('/#quickstart', 'Quickstart', 'quick', 'hide-md')}${a('/docs', 'Docs', 'docs', 'hide-sm')}${a('/pricing', 'Pricing', 'pricing')}${a('/security', 'Security', 'security', 'hide-md')}`;
   const userChip = (u: User) => `<div class="user-chip">
-          <span class="avatar" title="${esc(u.email)}">${esc(u.email[0]?.toUpperCase())}</span>
+          <a class="avatar" href="/dashboard/account" title="${esc(u.email)}: account settings">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((u.name || u.email)[0]?.toUpperCase())}</a>
           <form class="inline" method="post" action="/logout"><button class="btn btn-ghost btn-sm" title="Log out">${icon('logout', 14)}</button></form>
         </div>`;
   // Phones: the site links collapse into a menu; the app links scroll sideways next to the account chip.
@@ -125,7 +125,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}) {
   const nav =
     user && !opts.site
       ? `<nav class="nav"><div class="nav-scroll">
-        ${a('/dashboard', 'Overview', 'dashboard')}${a('/dashboard/accounts', 'Accounts', 'accounts')}${a('/dashboard/activity', 'Activity', 'activity')}${a('/dashboard/billing', 'Billing', 'billing')}${admin ? a('/admin', 'Admin', 'admin') : ''}
+        ${a('/dashboard', 'Overview', 'dashboard')}${a('/dashboard/accounts', 'Accounts', 'accounts')}${a('/dashboard/activity', 'Activity', 'activity')}${a('/dashboard/billing', 'Billing', 'billing')}${a('/dashboard/account', 'Account', 'account')}${admin ? a('/admin', 'Admin', 'admin') : ''}
       </div>${userChip(user)}</nav>`
       : user
         ? `<nav class="nav">${siteLinks}<span class="sep"></span><a class="btn btn-dark btn-sm hide-sm" href="/dashboard">Open dashboard</a>${mobileMenu(true)}</nav>`
@@ -156,37 +156,6 @@ ${footer()}
 // ============================================================================
 // Auth pages
 // ============================================================================
-export const authPage = (mode: 'login' | 'signup', email = '', next = '/dashboard') => `
-<div class="auth-wrap">
-  <div class="card auth-card">
-    ${LOGO}
-    <h1>${mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-    <p class="muted small">${mode === 'login' ? 'Log in to manage your ad connections, plan and call log.' : 'Free plan, no credit card. Connect your ad accounts to your AI in two minutes.'}</p>
-    <form method="post" action="/${mode}">
-      <input type="hidden" name="next" value="${esc(next)}">
-      <label for="email">Email</label>
-      <input class="input" id="email" name="email" type="email" required value="${esc(email)}" autocomplete="email" placeholder="you@company.com" autofocus>
-      <label for="password">Password</label>
-      <input class="input" id="password" name="password" type="password" required minlength="8"
-        autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="${mode === 'signup' ? 'At least 8 characters' : ''}">
-      ${mode === 'signup' ? `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--muted)"><input type="checkbox" name="terms" required style="margin-top:3px"> <span>I agree to the <a href="/terms" target="_blank">Terms of service</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>` : ''}
-      <button class="btn btn-lg btn-block" type="submit" style="margin-top:22px">${mode === 'login' ? 'Log in' : 'Create account'}</button>
-    </form>
-    <p class="small muted" style="margin-top:18px;text-align:center">
-      ${mode === 'login' ? `New here? <a href="/signup?next=${encodeURIComponent(next)}">Create an account</a>` : `Already have an account? <a href="/login?next=${encodeURIComponent(next)}">Log in</a>`}
-    </p>
-    ${
-      mode === 'signup'
-        ? `<div class="auth-points">
-            <span>${icon('check', 14)} Meta and Google Ads: insights, reporting and campaign management</span>
-            <span>${icon('check', 14)} Works with Claude, ChatGPT, Cursor &amp; any MCP client</span>
-            <span>${icon('check', 14)} Disconnect anytime</span>
-          </div>`
-        : ''
-    }
-  </div>
-</div>`;
-
 // ============================================================================
 // Dashboard
 // ============================================================================

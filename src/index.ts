@@ -5,6 +5,7 @@ import { pool } from './db.js';
 import { migrate } from './migrate.js';
 import { mcpRouter } from './mcp/route.js';
 import { loadUser, webRouter, webhookRouter } from './routes/web.js';
+import { authRouter } from './routes/auth.js';
 import { oauthRouter } from './routes/oauth.js';
 import { oauthServerRouter } from './oauthServer.js';
 import { startToolHelpers, stopToolHelpers } from './metaMcpProcess.js';
@@ -31,6 +32,7 @@ app.use(mcpRouter());
 
 app.use(cookieParser());
 app.use(loadUser);
+app.use(authRouter());
 app.use(webRouter());
 app.use(oauthRouter());
 

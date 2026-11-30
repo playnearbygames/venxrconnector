@@ -483,6 +483,21 @@ pre{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px
 .auth-points span{display:flex;gap:8px;align-items:center}.auth-points .i{color:var(--ok)}
 .consent ul{padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:6px;margin:16px 0}
 
+/* ---------- sign-in ---------- */
+.social{display:grid;gap:8px;margin-top:18px}
+.social-btn{justify-content:center;gap:10px;padding:10px 14px;font-weight:600}
+.social-btn .brand-ico{flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:16px 0 2px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+label .label-link{float:right;font-weight:500;font-size:12.5px}
+.pw{position:relative}
+.pw .input{padding-right:74px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:7px}
+.pw-toggle:hover{background:var(--surface-2)}.pw-toggle .i{display:none}
+.method{display:flex;align-items:center;gap:12px;min-width:0}
+.method>span{display:grid;min-width:0}
+a.avatar{text-decoration:none;overflow:hidden}a.avatar img{width:100%;height:100%;object-fit:cover}
+
 /* ---------- app (dashboard) ---------- */
 .page-head{padding-block:22px 2px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .page-head h1{font-size:24px;margin-bottom:2px;letter-spacing:-.025em}

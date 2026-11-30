@@ -125,6 +125,33 @@ export const config = {
       : process.env.BILLING_PROVIDER === 'revenuecat' || process.env.REVENUECAT_PURCHASE_LINK_TOKEN
         ? 'revenuecat'
         : 'paddle') as 'dodo' | 'revenuecat' | 'paddle',
+  /** Transactional email (password reset, verification) through Resend. Without a key, emails go to the log. */
+  email: {
+    resendApiKey: process.env.RESEND_API_KEY ?? '',
+    from: process.env.EMAIL_FROM ?? '',
+  },
+  /**
+   * "Continue with …" sign-in. A provider appears on the login page only when its client ID and secret are set.
+   * Redirect URI to register with each provider: {BASE_URL}/auth/<provider>/callback.
+   * Google and Meta reuse the ads apps' credentials unless separate login apps are configured.
+   */
+  authProviders: {
+    google: {
+      clientId: process.env.GOOGLE_LOGIN_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_LOGIN_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '',
+    },
+    github: { clientId: process.env.GITHUB_CLIENT_ID ?? '', clientSecret: process.env.GITHUB_CLIENT_SECRET ?? '' },
+    microsoft: {
+      clientId: process.env.MICROSOFT_CLIENT_ID ?? '',
+      clientSecret: process.env.MICROSOFT_CLIENT_SECRET ?? '',
+      tenant: process.env.MICROSOFT_TENANT || 'common',
+    },
+    facebook: {
+      clientId: process.env.FACEBOOK_LOGIN_APP_ID || process.env.META_APP_ID || '',
+      clientSecret: process.env.FACEBOOK_LOGIN_APP_SECRET || process.env.META_APP_SECRET || '',
+    },
+    linkedin: { clientId: process.env.LINKEDIN_CLIENT_ID ?? '', clientSecret: process.env.LINKEDIN_CLIENT_SECRET ?? '' },
+  },
   /** Public company details shown on the website and legal pages. */
   company: {
     name: process.env.COMPANY_NAME || 'venxr',
