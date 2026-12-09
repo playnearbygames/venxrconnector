@@ -10,7 +10,7 @@ import { metaGetCampaigns } from '../providers/meta.js';
 import { googleGetCampaigns } from '../providers/google.js';
 import { googleAccessToken } from '../connections.js';
 import { planFor } from '../billing.js';
-import { accountsFor, accountsInArgs, callsThisMonth, responseForLog, scrub } from '../usage.js';
+import { accountsFor, accountsInArgs, callsThisMonth, normaliseAccountId, responseForLog, scrub } from '../usage.js';
 import { type HelperPlatform, UpstreamUnavailable, callUpstreamTool, upstreamTools } from './metaUpstream.js';
 
 export interface McpContext {
@@ -66,6 +66,8 @@ async function tracked(ctx: McpContext, toolName: string, platform: Platform, ar
     const out = await fn();
     if ('data' in out) result = textResult(JSON.stringify(out.data, null, 2));
     else ({ result, error: errorMessage } = out), (upstreamCalls = out.upstreamCalls ?? null);
+    // The AI only ever sees the ad accounts the user ticked: list results drop the others.
+    if (!errorMessage) result = await hideDisabledAccounts(ctx.userId, result);
   } catch (err) {
     blocked = err instanceof Blocked;
     errorMessage = (err as Error).message;
@@ -94,6 +96,71 @@ async function tracked(ctx: McpContext, toolName: string, platform: Platform, ar
     upstreamCalls,
   }).catch((e) => console.error('[mcp] failed to record tool call', e));
   return result;
+}
+
+/**
+ * Removes every ad account the user has not enabled (and anything that belongs to one) from a tool
+ * result, so account lists only show the ticked accounts and the AI never tries the others.
+ *
+ * In any JSON array, an object is matched by the first of account_id / customer_id / id that it has
+ * (a campaign carries account_id, an account itself only id); it is dropped when that ID is one of
+ * the user's connected accounts that is not enabled. Objects keyed by account ID (bulk tools) lose
+ * those keys. IDs that aren't ad accounts (pages, interests, campaigns of enabled accounts) are kept.
+ * Counters next to a filtered list are kept in step, and a note says how many accounts were held back.
+ */
+async function hideDisabledAccounts(userId: string, result: CallToolResult): Promise<CallToolResult> {
+  const { plan } = await planFor(userId);
+  const rows = await accountsFor(userId, plan);
+  const hidden = new Set(rows.filter((r) => !r.enabled).map((r) => r.id));
+  if (!hidden.size) return result;
+
+  const removed = new Set<string>();
+  const isHidden = (v: unknown) => {
+    const id = normaliseAccountId(v);
+    if (id && hidden.has(id)) return removed.add(id), true;
+    return false;
+  };
+  const ownerOf = (o: Record<string, unknown>) => {
+    for (const k of ['account_id', 'customer_id', 'id']) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k];
+    return undefined;
+  };
+  const walk = (node: unknown): unknown => {
+    if (Array.isArray(node))
+      return node.filter((item) => !(item && typeof item === 'object' && !Array.isArray(item) && isHidden(ownerOf(item as Record<string, unknown>)))).map(walk);
+    if (node && typeof node === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(node)) {
+        if (/^(act_)?\d{6,}$|^\d{3}-\d{3}-\d{4}$/.test(k) && isHidden(k)) continue; // bulk result keyed by account
+        out[k] = walk(v);
+      }
+      for (const [k, v] of Object.entries(out))
+        if (Array.isArray(v) && Array.isArray((node as Record<string, unknown>)[k]) && v.length !== ((node as Record<string, unknown>)[k] as unknown[]).length)
+          for (const counter of ['total_fetched', 'count', 'total']) if (typeof out[counter] === 'number') out[counter] = v.length;
+      return out;
+    }
+    return node;
+  };
+
+  const content = result.content.map((c) => {
+    if (c.type !== 'text') return c;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(c.text);
+    } catch {
+      return c;
+    }
+    const before = removed.size;
+    const filtered = walk(parsed);
+    if (removed.size === before) return c;
+    return { ...c, text: JSON.stringify(filtered, null, 2) };
+  });
+  if (!removed.size) return result;
+
+  const note =
+    `${removed.size} more ad account${removed.size === 1 ? ' is' : 's are'} connected but not enabled for AI access ` +
+    `(the ${plan.name} plan allows ${plan.accounts}). Only enabled accounts are shown. ` +
+    `If the user asks about another account, tell them to enable it at ${dashboardUrl()}/accounts.`;
+  return { ...result, content: [...content, { type: 'text', text: note }] };
 }
 
 /** Monthly call quota and ad-account limit for the user's plan. */
