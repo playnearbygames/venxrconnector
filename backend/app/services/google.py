@@ -111,11 +111,10 @@ def _ads_base() -> str:
 
 
 def _headers(token: str, login_customer_id: str | None = None) -> dict[str, str]:
-    h = {
-        "authorization": f"Bearer {token}",
-        "developer-token": get_settings().google_ads_developer_token,
-        "content-type": "application/json",
-    }
+    h = {"authorization": f"Bearer {token}", "content-type": "application/json"}
+    # Developer tokens were retired on 9 Sep 2026; sent only if one is still set.
+    if dev := get_settings().google_ads_developer_token:
+        h["developer-token"] = dev
     if login_customer_id:
         h["login-customer-id"] = login_customer_id
     return h

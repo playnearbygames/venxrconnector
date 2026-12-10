@@ -188,7 +188,8 @@ class Settings(BaseSettings):
 
     @property
     def google_configured(self) -> bool:
-        return bool(self.google_client_id and self.google_client_secret and self.google_ads_developer_token)
+        # Google retired Ads developer tokens on 9 Sep 2026 (access follows the Cloud project): the token is optional.
+        return bool(self.google_client_id and self.google_client_secret)
 
     @cached_property
     def connectors_key(self) -> str:

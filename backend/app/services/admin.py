@@ -639,7 +639,7 @@ async def system() -> dict[str, Any]:
     failed = (hooks or {}).get("failed") or 0
     last = (hooks or {}).get("last")
     google_detail = (
-        ("Configured" if s.google_configured else "Missing client ID, secret or developer token")
+        ("Configured" if s.google_configured else "Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET")
         if s.enable_google
         else "Disabled (ENABLE_GOOGLE=false)"
     )
