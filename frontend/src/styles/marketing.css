@@ -1,0 +1,27 @@
+/* Marketing sections, hero and brand logos. */
+/* ---------- section scaffolding ---------- */
+.section{padding-block:60px}
+.section.tight{padding-block:40px}
+.section.alt{background:var(--surface);border-block:1px solid var(--border)}
+.section-head{text-align:center;max-width:640px;margin:0 auto 28px}
+.section-head h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.025em;margin-top:12px}
+.section-head p{margin-top:12px;font-size:15.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand-text);font-size:12.5px;font-weight:600}
+.pill .new{background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:1px 8px;font-size:12px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-text)}
+.warm{color:var(--warm)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding-block:40px 24px;text-align:center}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:900px;pointer-events:none;z-index:0;
+  background:radial-gradient(40% 45% at 22% 30%,var(--glow-1),transparent 70%),radial-gradient(35% 40% at 78% 18%,var(--glow-2),transparent 70%),radial-gradient(45% 40% at 70% 70%,var(--glow-3),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.035em;font-weight:600;margin:16px auto 14px;max-width:26ch}
+.hero .lead{font-size:16px;color:var(--muted);max-width:620px;margin:0 auto}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.trust{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:center;margin-top:16px;color:var(--muted);font-size:13px}
+.trust span{display:inline-flex;align-items:center;gap:6px}.trust .i{color:var(--ok)}
+
+/* ---------- brand logos ---------- */
+.brand-ico{flex:none;display:block;color:var(--text)}
+.logo-chip{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--surface)}

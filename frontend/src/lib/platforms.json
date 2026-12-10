@@ -1,0 +1,182 @@
+[
+  {
+    "key": "dv360",
+    "name": "Display & Video 360",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Advertisers, campaigns, insertion orders and line items; performance and reach reports; edits.",
+    "color": "#34a853",
+    "short": "D"
+  },
+  {
+    "key": "cm360",
+    "name": "Campaign Manager 360",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Advertisers, campaigns, placements and ads; delivery and conversion reports.",
+    "color": "#1e8e3e",
+    "short": "C"
+  },
+  {
+    "key": "sa360",
+    "name": "Search Ads 360",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Search accounts across engines, campaigns, ad groups and ads; performance reports.",
+    "color": "#4285f4",
+    "short": "S"
+  },
+  {
+    "key": "amazon_ads",
+    "name": "Amazon Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Sponsored Products, Brands and Display, plus DSP: reports, portfolios and budget or bid changes.",
+    "color": "#ff9900",
+    "short": "Z"
+  },
+  {
+    "key": "microsoft_ads",
+    "name": "Microsoft Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Bing search accounts, campaigns, ad groups and ads; performance reports.",
+    "color": "#00809d",
+    "short": "B"
+  },
+  {
+    "key": "linkedin_ads",
+    "name": "LinkedIn Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Ad accounts, campaign groups, campaigns and creatives; performance reports.",
+    "color": "#0a66c2",
+    "short": "L"
+  },
+  {
+    "key": "snapchat_ads",
+    "name": "Snapchat Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Ad accounts, campaigns, ad squads and ads; performance reports.",
+    "color": "#c6a700",
+    "short": "S"
+  },
+  {
+    "key": "x_ads",
+    "name": "X Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Ad accounts, campaigns, ad groups and ads on X; performance reports.",
+    "color": "#111111",
+    "short": "X"
+  },
+  {
+    "key": "pinterest_ads",
+    "name": "Pinterest Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Ad accounts, campaigns, ad groups and ads; performance reports.",
+    "color": "#e60023",
+    "short": "P"
+  },
+  {
+    "key": "trade_desk",
+    "name": "The Trade Desk",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Advertisers, campaigns, ad groups and creatives; performance reports.",
+    "color": "#0072ce",
+    "short": "T"
+  },
+  {
+    "key": "chatgpt_ads",
+    "name": "ChatGPT Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Campaigns, ad groups and ads in ChatGPT; reports, change history, and edits or new ads.",
+    "color": "#10a37f",
+    "short": "C"
+  },
+  {
+    "key": "flipkart_ads",
+    "name": "Flipkart Ads",
+    "kind": "ads",
+    "kindTitle": "Ad platforms",
+    "about": "Campaigns, ad groups and products; sales and retail reports, and edits or new ad groups.",
+    "color": "#2874f0",
+    "short": "F"
+  },
+  {
+    "key": "ga4",
+    "name": "Google Analytics 4",
+    "kind": "analytics",
+    "kindTitle": "Analytics",
+    "about": "Properties, their dimensions and metrics, and any GA4 report.",
+    "color": "#e37400",
+    "short": "A"
+  },
+  {
+    "key": "adobe_analytics",
+    "name": "Adobe Analytics",
+    "kind": "analytics",
+    "kindTitle": "Analytics",
+    "about": "Report suites, dimensions, metrics, segments and freeform reports.",
+    "color": "#eb1000",
+    "short": "A"
+  },
+  {
+    "key": "appsflyer",
+    "name": "AppsFlyer",
+    "kind": "attribution",
+    "kindTitle": "App attribution",
+    "about": "Apps, installs and in-app events by media source and campaign.",
+    "color": "#00c2a8",
+    "short": "F"
+  },
+  {
+    "key": "adjust",
+    "name": "Adjust",
+    "kind": "attribution",
+    "kindTitle": "App attribution",
+    "about": "Apps, installs and events by network and campaign.",
+    "color": "#1a1b4b",
+    "short": "J"
+  },
+  {
+    "key": "doubleverify",
+    "name": "DoubleVerify",
+    "kind": "verification",
+    "kindTitle": "Brand safety and verification",
+    "about": "Brand safety, fraud, viewability and in-geo reports by advertiser, campaign and placement.",
+    "color": "#3b2dbf",
+    "short": "V"
+  },
+  {
+    "key": "shopify",
+    "name": "Shopify",
+    "kind": "commerce",
+    "kindTitle": "Commerce",
+    "about": "Store sales, orders and products, and ShopifyQL reports.",
+    "color": "#5e8e3e",
+    "short": "S"
+  },
+  {
+    "key": "search_console",
+    "name": "Google Search Console",
+    "kind": "seo",
+    "kindTitle": "Organic search",
+    "about": "Sites, search queries and pages, URL inspection and sitemaps.",
+    "color": "#4285f4",
+    "short": "S"
+  },
+  {
+    "key": "ahrefs",
+    "name": "Ahrefs",
+    "kind": "seo",
+    "kindTitle": "Organic search",
+    "about": "Site Explorer, Keywords Explorer, SERP and rank tracking through the Ahrefs API.",
+    "color": "#ff8800",
+    "short": "H"
+  }
+]

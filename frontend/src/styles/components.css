@@ -1,0 +1,31 @@
+/* Cards, badges, flash messages, forms, tables and code. */
+/* ---------- cards / badges ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card-pad{padding:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-head h2{font-size:16px;display:flex;align-items:center;gap:10px}
+.card-body{padding:16px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.warn,.badge.blocked{background:var(--warn-soft);color:var(--warn)}.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.badge.plain::before{display:none}
+.icon-tile{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-text);flex:none}
+
+/* ---------- flash ---------- */
+.flash{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:10px;margin:14px 0 0;font-size:14px;font-weight:500}
+.flash.ok{background:var(--ok-soft);color:var(--ok)}.flash.err{background:var(--danger-soft);color:var(--danger)}
+.flash button{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;padding:0;opacity:.7}
+
+/* ---------- forms ---------- */
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+.input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;transition:border-color .15s,box-shadow .15s}
+.input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+
+/* ---------- tables / code ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px solid var(--border);padding:1px 6px;border-radius:6px}
+pre{font-family:var(--f-mono);font-size:12.5px;background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:12px 0 0;line-height:1.65}

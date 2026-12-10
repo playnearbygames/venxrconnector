@@ -3,5 +3,11 @@ dist/
 .env
 *.log
 .venv-meta-mcp/
+**/.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+frontend/dist/
+backend/var/

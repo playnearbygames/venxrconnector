@@ -1,30 +1,35 @@
-FROM node:22-bookworm-slim AS build
-WORKDIR /app
-COPY package*.json ./
+# venxr: one image with the FastAPI backend, the tool services and the built React frontend.
+
+# ---- Frontend build ----
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
 RUN npm ci
-COPY tsconfig.json ./
-COPY src ./src
-RUN npm run build && npm prune --omit=dev
+COPY frontend/ ./
+ARG VITE_PUBLIC_URL=https://mcp.venxr.ai
+ARG VITE_PALETTE=graphite
+ENV VITE_PUBLIC_URL=$VITE_PUBLIC_URL VITE_PALETTE=$VITE_PALETTE
+RUN npm run build
 
-FROM node:22-bookworm-slim
-WORKDIR /app
-ENV NODE_ENV=production
+# ---- Backend ----
+FROM python:3.11-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 NODE_ENV=production PIP_NO_CACHE_DIR=1
+WORKDIR /app/backend
 
-# Python 3.11 (Debian bookworm) for the Meta and Google tools helpers (meta_tools/, google_tools/),
-# both installed into the one .venv-meta-mcp folder the app looks for.
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
-  && rm -rf /var/lib/apt/lists/*
-COPY meta_tools/requirements.txt ./meta_tools/requirements.txt
-COPY google_tools/requirements.txt ./google_tools/requirements.txt
-RUN python3 -m venv .venv-meta-mcp \
-  && .venv-meta-mcp/bin/pip install --no-cache-dir \
-       -r meta_tools/requirements.txt -r google_tools/requirements.txt
+COPY backend/pyproject.toml ./
+COPY backend/tools/meta_tools/requirements.txt tools/meta_tools/requirements.txt
+COPY backend/tools/google_tools/requirements.txt tools/google_tools/requirements.txt
+COPY backend/tools/connectors/requirements.txt tools/connectors/requirements.txt
+RUN pip install . -r tools/meta_tools/requirements.txt -r tools/google_tools/requirements.txt \
+    -r tools/connectors/requirements.txt \
+ && pip uninstall -y venxr-backend
 
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY package.json ./
-COPY migrations ./migrations
-COPY meta_tools ./meta_tools
-COPY google_tools ./google_tools
-EXPOSE 3000
-CMD ["node", "dist/index.js"]
+COPY backend/ ./
+COPY --from=frontend /app/frontend/dist /app/frontend/dist
+
+RUN useradd --create-home --uid 10001 venxr && chown -R venxr /app
+USER venxr
+
+EXPOSE 8000
+# --proxy-headers: trust X-Forwarded-For from the platform's load balancer for real client IPs (rate limits).
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --no-server-header"]

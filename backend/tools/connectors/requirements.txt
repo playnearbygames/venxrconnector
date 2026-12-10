@@ -1,0 +1,7 @@
+# Platform connectors (backend/tools/connectors), ported from Vajra v3 services/connectors.
+# Same versions as the backend and the other tool services, so they co-install in one environment.
+mcp==1.28.1
+httpx==0.28.1
+uvicorn==0.51.0
+starlette==1.3.1
+tzdata==2025.2

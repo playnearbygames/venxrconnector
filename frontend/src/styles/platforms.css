@@ -1,0 +1,51 @@
+/* Platforms: catalog (/dashboard/platforms) and one platform's page (/dashboard/platforms/:key) */
+.mb-16{margin-bottom:16px}.mb-24{margin-bottom:24px}
+.section-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:0 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px;max-width:100vw}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap}}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-text)}
+.platform-logo{display:inline-grid;place-items:center;flex:none;border-radius:10px;color:#fff;font-weight:700;font-family:var(--f-text);line-height:1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+/* Dark brand colours (X) would vanish on a dark page: outline every badge in dark mode. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .platform-logo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}}
+:root[data-theme="dark"] .platform-logo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.platform-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.platform-tile{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.platform-tile:hover{border-color:var(--brand);transform:translateY(-1px);text-decoration:none}
+.platform-tile p{margin:0;flex:1}
+.platform-tile-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.platform-tile-foot{margin-top:4px}
+.back-link{display:inline-block;margin:18px 0 6px;text-decoration:none}
+.platform-head{display:flex;gap:14px;align-items:flex-start;margin:6px 0 20px}
+.platform-head h1{margin:0 0 4px}.platform-head p{margin:0 0 4px}
+.connect-form{display:grid;gap:8px;max-width:440px;margin-top:12px}
+.account-list,.tool-list{list-style:none;margin:12px 0 0;padding:0;max-height:480px;overflow:auto}
+.account-list li,.tool-list li{border-top:1px solid var(--border)}
+.account-list li:first-child,.tool-list li:first-child{border-top:0}
+.account-item{display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer;font-weight:400}
+.account-item input{width:16px;height:16px;accent-color:var(--brand)}
+.account-name{display:grid;flex:1;min-width:0}
+.account-name b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-list summary{display:grid;gap:2px;padding:9px 2px;cursor:pointer;list-style:none}
+.tool-list summary::-webkit-details-marker{display:none}
+.tool-list summary:hover code{border-color:var(--brand)}
+.tool-name{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool-description{white-space:pre-wrap;font-family:inherit;font-size:13px;margin:0 0 10px}
+.levels{display:grid;gap:6px;margin:8px 0 0}
+.levels div{display:flex;justify-content:space-between;gap:10px}
+.levels dt{text-transform:capitalize}.levels dd{margin:0;font-weight:600}
+.platform-row-link{color:inherit;text-decoration:none;flex-wrap:nowrap}
+.platform-row-link:hover{text-decoration:none}
+.platform-row-link:hover b{color:var(--brand-text)}
+/* Home page: supported platforms, one strip per kind */
+.platform-groups{display:grid;gap:22px;max-width:980px;margin:0 auto}
+.platform-group .section-title{text-align:center}
+.platform-group .strip .faint{font-weight:500;font-size:12.5px}
+.strip a.item:hover{color:var(--text);text-decoration:none}
+.strip-group{display:inline-flex;align-items:center;gap:10px 28px;white-space:nowrap}
+/* A plain section right after another plain one gets a hairline so the two don't read as one. */
+.section-divided{border-top:1px solid var(--border)}
+.strip .item.soon{opacity:.6}
+.tool-details{padding:6px 0 4px}
+.tool-details .tool-description{margin-top:6px}

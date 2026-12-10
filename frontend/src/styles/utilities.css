@@ -1,0 +1,38 @@
+/* Single-purpose helpers used across pages (spacing, alignment, text), plus the few small component rules
+   that have no other home. Loaded late so they win over component defaults. */
+
+/* spacing */
+.mt-0{margin-top:0}.mt-4{margin-top:4px}.mt-8{margin-top:8px}.mt-10{margin-top:10px}.mt-12{margin-top:12px}
+.mt-14{margin-top:14px}.mt-16{margin-top:16px}.mt-18{margin-top:18px}.mt-20{margin-top:20px}.mt-22{margin-top:22px}
+.mt-24{margin-top:24px}.mt-28{margin-top:28px}
+.mb-6{margin-bottom:6px}.mb-12{margin-bottom:12px}.mb-14{margin-bottom:14px}.mb-18{margin-bottom:18px}
+.ml-auto{margin-left:auto}.pt-0{padding-top:0}.pb-40{padding-bottom:40px}
+
+/* layout */
+.flex-1{flex:1;min-width:0}.center{text-align:center}.center-y{align-items:center}
+.split-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stack{display:grid;gap:8px}
+
+/* text */
+.ta-left{text-align:left}.ta-right{text-align:right}
+.fs-18{font-size:18px}.fs-125{font-size:12.5px}.fw-500{font-weight:500}.lead-16{font-size:16px;line-height:1.6}
+.text-danger{color:var(--danger)}
+.link-button{background:none;border:0;padding:0;font:inherit;color:var(--brand-text);text-decoration:underline;cursor:pointer}
+
+/* small component rules */
+.card-title{font-size:15px;font-weight:600;margin:0 0 10px}
+.card-actions{margin-top:14px}
+.connect-hint{margin:8px 0 0}
+.note-block{display:block}
+.note-danger{background:var(--danger-soft);color:var(--danger)}
+.note-ok{background:var(--ok-soft);color:var(--ok)}
+.meter-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.verify-banner{display:flex;gap:10px;align-items:center;margin-top:12px}
+.footer-blurb{max-width:320px}
+.tool-blurb{margin:0 0 10px}
+.tool-docs{display:grid;gap:8px;margin-top:10px}
+.doc-single{max-width:760px;padding-top:32px;padding-bottom:48px}
+.prose-centered{margin:0 auto}
+.section-title-faq{margin-top:40px}
+.chart-h100{height:100px}.chart-h120{height:120px}.chart-h160{height:160px}.chart-h200{height:200px}
+.loading{padding:28px;text-align:center;color:var(--muted)}

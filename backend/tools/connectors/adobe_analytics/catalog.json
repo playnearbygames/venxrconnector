@@ -1,0 +1,5104 @@
+{
+ "endpoints": {
+  "DELETE /annotations/{id}": {
+   "about": "Delete existing annotation",
+   "method": "DELETE",
+   "path": "/annotations/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "annotations",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Annotation ID to update"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /calculatedmetrics/{id}": {
+   "about": "Delete calculated metrics by ID",
+   "method": "DELETE",
+   "path": "/calculatedmetrics/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The calculated metric ID to be deleted"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /classifications/datasets/{dataset_id}": {
+   "about": "Delete one classification dataset. Delete one classification dataset by dataset id, all classification data will be deleted as well",
+   "method": "DELETE",
+   "path": "/classifications/datasets/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Dataset ID"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /cloud_locations/analytics/exportlocations/account/{UUID}": {
+   "about": "Delete a specific Cloud Locations Account",
+   "method": "DELETE",
+   "path": "/cloud_locations/analytics/exportlocations/account/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /cloud_locations/analytics/exportlocations/location/{UUID}": {
+   "about": "Delete a specific Cloud Location",
+   "method": "DELETE",
+   "path": "/cloud_locations/analytics/exportlocations/location/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /componentmetadata/shares/{id}": {
+   "about": "Delete share by ID. Delete by shareId and remove that share from all associated components.",
+   "method": "DELETE",
+   "path": "/componentmetadata/shares/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The shareId to be deleted"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /componentmetadata/tags": {
+   "about": "Delete tags from components. Removes all tags from the passed componentIds. Note that currently this is done in a single DB query, so there is a single combined response for the entire operation.",
+   "method": "DELETE",
+   "path": "/componentmetadata/tags",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "componentIds": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Comma-separated list of componentIds to operate on."
+    },
+    "componentType": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The component type to operate on.",
+     "enum": [
+      "segment",
+      "dashboard",
+      "bookmark",
+      "calculatedMetric",
+      "project",
+      "dateRange",
+      "metric",
+      "dimension",
+      "virtualReportSuite",
+      "scheduledJob",
+      "alert",
+      "classificationSet"
+     ]
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /componentmetadata/tags/{id}": {
+   "about": "Delete tag from component. Deletes by tag ID. This removes the tag from any or all components associated with the specified tag ID.",
+   "method": "DELETE",
+   "path": "/componentmetadata/tags/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The tagId to be deleted"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /datasources/account/{report_suite_id}/{data_source_id}": {
+   "about": "Delete a Data Sources account. Deletes a Data Sources account associated with the given report suite. WARNING - This action cannot be undone.",
+   "method": "DELETE",
+   "path": "/datasources/account/{report_suite_id}/{data_source_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with the Data Sources account"
+    },
+    "data_source_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Data Source ID of the account to delete"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /dateranges/{id}": {
+   "about": "Delete a date range",
+   "method": "DELETE",
+   "path": "/dateranges/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "dateranges",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The DateRange id for which to retrieve information"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /mapping/dimensions/all": {
+   "about": "Delete all dimensions mappings. Delete all dimensions mappings for the specified report suite and data view IDs. If there are no mappings, this will return a successful response.",
+   "method": "DELETE",
+   "path": "/mapping/dimensions/all",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /mapping/metrics/all": {
+   "about": "Delete all metrics mappings. Delete all metrics mappings for the specified report suite and data view IDs. If there are no mappings, this will return a successful response.",
+   "method": "DELETE",
+   "path": "/mapping/metrics/all",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /projects/{id}": {
+   "about": "Delete a project",
+   "method": "DELETE",
+   "path": "/projects/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Project id for which to retrieve information"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /reportsuites/virtualreportsuites/{id}": {
+   "about": "Delete virtual report suite. Deletes or disables a virtual report suite by ID",
+   "method": "DELETE",
+   "path": "/reportsuites/virtualreportsuites/{id}",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The virtual report suite ID to be deleted"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "DELETE /segments/{id}": {
+   "about": "Delete a segment by ID",
+   "method": "DELETE",
+   "path": "/segments/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The segment ID to be deleted"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale. Valid values include 'en_US', 'fr_FR', 'ja_JP', 'de_DE', 'es_ES', 'ko_KR', 'pt_BR', 'zh_CN', and 'zh_TW'.",
+     "default": "en_US"
+    }
+   },
+   "write": true,
+   "deletes": true
+  },
+  "GET /annotations": {
+   "about": "Retrieve all annotations.",
+   "method": "GET",
+   "path": "/annotations",
+   "api": "Analytics 2.0 APIs",
+   "area": "annotations",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional annotation metadata fields to include on response.",
+     "enum": [
+      "name",
+      "description",
+      "dateRange",
+      "color",
+      "applyToAllReports",
+      "scope",
+      "createdDate",
+      "modifiedDate",
+      "modifiedById",
+      "owner",
+      "companyId",
+      "rsid",
+      "approved",
+      "favorite",
+      "shares",
+      "sharesFullName",
+      "tags",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore",
+      "ownerFullName",
+      "reportSuiteName"
+     ]
+    },
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional annotations not owned by user. The \"all\" option takes precedence over \"shared\"",
+     "enum": [
+      "all",
+      "shared"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "filterByIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": ""
+    },
+    "filterByModifiedAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include annotations modified since this date (ISO8601 format)"
+    },
+    "filterByDateRange": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include annotations in the specified date range with format yyyy-MM-dd'T'HH:mm:ss/yyyy-MM-dd'T'hh:MM:ss"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    },
+    "sortDirection": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Sort direction (ASC or DESC",
+     "default": "ASC"
+    },
+    "sortProperty": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Property to sort by (name, modified_date, id is currently allowed)",
+     "default": "id"
+    }
+   }
+  },
+  "GET /annotations/{id}": {
+   "about": "Get existing annotation",
+   "method": "GET",
+   "path": "/annotations/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "annotations",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional annotation metadata fields to include on response.",
+     "enum": [
+      "name",
+      "description",
+      "dateRange",
+      "color",
+      "applyToAllReports",
+      "scope",
+      "createdDate",
+      "modifiedDate",
+      "modifiedById",
+      "owner",
+      "companyId",
+      "rsid",
+      "approved",
+      "favorite",
+      "shares",
+      "sharesFullName",
+      "tags",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore",
+      "ownerFullName",
+      "reportSuiteName"
+     ]
+    },
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Annotation ID to retrieve"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   }
+  },
+  "GET /auditlogs/usage": {
+   "about": "Retrieve logs for provided search criteria. This API returns the usage and access logs for a given date range within a 3 month period. This API authenticates with an IMS user token.",
+   "method": "GET",
+   "path": "/auditlogs/usage",
+   "api": "Analytics 2.0 APIs",
+   "area": "auditlogs",
+   "params": {
+    "startDate": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Start date for the maximum of a 3 month period.",
+     "default": "2021-01-01T00:00:00-07"
+    },
+    "endDate": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "End date for the maximum of a 3 month period.",
+     "default": "2021-01-02T14:32:33-07"
+    },
+    "login": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The login value of the user you want to filter logs by."
+    },
+    "ip": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The IP address you want to filter logs by."
+    },
+    "rsid": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The report suite ID you want to filter logs by."
+    },
+    "eventType": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The numeric id for the event type you want to filter logs by."
+    },
+    "event": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The event description you want to filter logs by. No wildcards permitted."
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page.",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\").",
+     "default": 0
+    }
+   }
+  },
+  "GET /calculatedmetrics": {
+   "about": "Retrieve multiple calculated metrics. A calculated metric response will always include these default items: *id, name, description, rsid, owner, polarity, precision, type* Other attributes can be optionally requested through the 'expansion' field: * *modified*: Date that the metric was last modified (ISO 8601) * *definition*: Calculated metric definition as JSON object * *compatibility*: Products that the metric is compatible with * *reportSuiteName*: Also return the friendly report suite name…",
+   "method": "GET",
+   "path": "/calculatedmetrics",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "rsids": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include calculated metrics tied to specified RSID list (comma-delimited)"
+    },
+    "ownerId": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Filter list to only include calculated metrics owned by the specified loginId"
+    },
+    "filterByIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include calculated metrics in the specified list (comma-delimited list of IDs) (this is the same as calculatedMetricFilter, and is overwritten by calculatedMetricFilter"
+    },
+    "toBeUsedInRsid": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The report suite where the calculated metric intended to be used. This report suite will be used to determine things like compatibility and permissions. If it is not specified then the permissions will be calculated based on the union of all metrics authorized in all groups the user belongs to. If…"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "name": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include calculated metrics that contains the Name"
+    },
+    "tagNames": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include calculated metrics that contains one of the tags"
+    },
+    "favorite": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Filter list to only include calculated metrics that are favorites"
+    },
+    "approved": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Filter list to only include calculated metrics that are approved"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    },
+    "sortDirection": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Sort direction (ASC or DESC)",
+     "default": "ASC"
+    },
+    "sortProperty": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Property to sort by (name, modified_date, id is currently allowed)",
+     "default": "id"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional calculated metric metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "definition",
+      "compatibility",
+      "categories"
+     ]
+    },
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional calculated metrics not owned by user. The \"all\" option takes precedence over \"shared\"",
+     "enum": [
+      "all",
+      "shared",
+      "templates"
+     ]
+    }
+   }
+  },
+  "GET /calculatedmetrics/functions": {
+   "about": "Retrieve calculated metric functions",
+   "method": "GET",
+   "path": "/calculatedmetrics/functions",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   }
+  },
+  "GET /calculatedmetrics/functions/{id}": {
+   "about": "Retrieve a calculated metric function by ID",
+   "method": "GET",
+   "path": "/calculatedmetrics/functions/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The function ID to retrieve"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   }
+  },
+  "GET /calculatedmetrics/{id}": {
+   "about": "Retrieve a single calculated metric by ID. A calculated metric response will always include these default items: *id, name, description, rsid, owner, polarity, precision, type* Other attributes can be optionally requested through the 'expansion' field: * *modified*: Date that the metric was last modified (ISO 8601) * *definition*: Calculated metric definition as JSON object * *compatibility*: Products that the metric is compatible with * *reportSuiteName*: Also return the friendly report suite…",
+   "method": "GET",
+   "path": "/calculatedmetrics/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The calculated metric ID to retrieve"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional calculated metric metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "definition",
+      "compatibility",
+      "categories"
+     ]
+    }
+   }
+  },
+  "GET /classifications/datasets/compatibilityMetrics/{rsid}": {
+   "about": "Get compatibility metrics for a given report suite. Get compatibility metrics and the dataset id that associated with the metrics for a given report suite",
+   "method": "GET",
+   "path": "/classifications/datasets/compatibilityMetrics/{rsid}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "rsid": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Adobe Analytics report suite ID"
+    }
+   }
+  },
+  "GET /classifications/datasets/template/{dataset_id}": {
+   "about": "Retrieve dataset template. Retrieve dataset template for a given dataset id",
+   "method": "GET",
+   "path": "/classifications/datasets/template/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Dataset ID"
+    },
+    "format": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Template format",
+     "enum": [
+      "tsv",
+      "csv"
+     ],
+     "default": "tsv"
+    }
+   }
+  },
+  "GET /classifications/datasets/{dataset_id}": {
+   "about": "Get one classification dataset. Get one classification dataset by dataset id",
+   "method": "GET",
+   "path": "/classifications/datasets/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Dataset ID"
+    }
+   }
+  },
+  "GET /classifications/job/byDataset/{dataset_id}": {
+   "about": "Retrieve classification jobs for specified dataset",
+   "method": "GET",
+   "path": "/classifications/job/byDataset/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Dataset ID"
+    },
+    "lookbackDays": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Look back Windows (Days)",
+     "default": 30
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "The page number",
+     "default": 0
+    },
+    "size": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "The page size",
+     "default": 10
+    }
+   }
+  },
+  "GET /classifications/job/export/file/{job_id}": {
+   "about": "Retrieve export file by export job ID",
+   "method": "GET",
+   "path": "/classifications/job/export/file/{job_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Export Job ID"
+    }
+   }
+  },
+  "GET /classifications/job/export/file/{job_id}/list": {
+   "about": "Retrieve export file list by export job ID",
+   "method": "GET",
+   "path": "/classifications/job/export/file/{job_id}/list",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Export Job ID"
+    }
+   }
+  },
+  "GET /classifications/job/export/file/{job_id}/{file_name}": {
+   "about": "Retrieve export file by export job ID and file name",
+   "method": "GET",
+   "path": "/classifications/job/export/file/{job_id}/{file_name}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Export Job ID"
+    },
+    "file_name": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "File Name"
+    }
+   }
+  },
+  "GET /classifications/job/{job_id}": {
+   "about": "Retrieve classification job by job ID",
+   "method": "GET",
+   "path": "/classifications/job/{job_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Job ID"
+    }
+   }
+  },
+  "GET /cloud_locations/analytics/exportlocations/account": {
+   "about": "Get all Cloud Locations Accounts for a global company id",
+   "method": "GET",
+   "path": "/cloud_locations/analytics/exportlocations/account",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "createdBy": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "created user name"
+    },
+    "type": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Type",
+     "enum": [
+      "ftp",
+      "sftp",
+      "gcp",
+      "azure",
+      "azure_rbac",
+      "azure_sas",
+      "s3",
+      "s3_role_arn",
+      "email"
+     ]
+    }
+   }
+  },
+  "GET /cloud_locations/analytics/exportlocations/account/{UUID}": {
+   "about": "Get a specific Cloud Locations Account",
+   "method": "GET",
+   "path": "/cloud_locations/analytics/exportlocations/account/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /cloud_locations/analytics/exportlocations/location": {
+   "about": "Get all Cloud Locations for a given global company id",
+   "method": "GET",
+   "path": "/cloud_locations/analytics/exportlocations/location",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "accountUuid": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "account uuid"
+    },
+    "createdBy": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "created user name"
+    },
+    "application": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Application name"
+    }
+   }
+  },
+  "GET /cloud_locations/analytics/exportlocations/location/{UUID}": {
+   "about": "Get a specific Cloud Location",
+   "method": "GET",
+   "path": "/cloud_locations/analytics/exportlocations/location/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /cloud_locations/exportlocations/account/cloudAccount/s3_role_arn": {
+   "about": "Get S3 user arn for S3 role arn account type",
+   "method": "GET",
+   "path": "/cloud_locations/exportlocations/account/cloudAccount/s3_role_arn",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {}
+  },
+  "GET /componentmetadata/shares": {
+   "about": "Retrieve components shared by user",
+   "method": "GET",
+   "path": "/componentmetadata/shares",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional shares not owned by the user",
+     "enum": [
+      "sharedTo"
+     ]
+    },
+    "userid": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "The user ID to return details for. Only admins may use this option."
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /componentmetadata/shares/sharedto/me": {
+   "about": "Retrieve component IDs shared with user",
+   "method": "GET",
+   "path": "/componentmetadata/shares/sharedto/me",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "componentType": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "ComponentType to return"
+    }
+   }
+  },
+  "GET /componentmetadata/shares/{id}": {
+   "about": "Retrieve details of share by ID",
+   "method": "GET",
+   "path": "/componentmetadata/shares/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The share ID to return details for"
+    }
+   }
+  },
+  "GET /componentmetadata/tags": {
+   "about": "Retrieve tags for current user company",
+   "method": "GET",
+   "path": "/componentmetadata/tags",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /componentmetadata/tags/search": {
+   "about": "Retrieve component tags by component ID and component type. Given a componentId, return all tags associated with that component",
+   "method": "GET",
+   "path": "/componentmetadata/tags/search",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "componentId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The componentId to operate on. Currently this is just the segmentId."
+    },
+    "componentType": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The component type to operate on.",
+     "enum": [
+      "segment",
+      "dashboard",
+      "bookmark",
+      "calculatedMetric",
+      "project",
+      "dateRange",
+      "metric",
+      "dimension",
+      "virtualReportSuite",
+      "scheduledJob",
+      "alert",
+      "classificationSet"
+     ]
+    }
+   }
+  },
+  "GET /componentmetadata/tags/tagnames": {
+   "about": "Retrieve component IDs associated with tag names. Given a comma separated list of tag names, return component ids associated with them.",
+   "method": "GET",
+   "path": "/componentmetadata/tags/tagnames",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "tagNames": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Comma separated list of tag names."
+    },
+    "componentType": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The component type to operate on.",
+     "enum": [
+      "segment",
+      "dashboard",
+      "bookmark",
+      "calculatedMetric",
+      "project",
+      "dateRange",
+      "metric",
+      "dimension",
+      "virtualReportSuite",
+      "scheduledJob",
+      "alert",
+      "classificationSet"
+     ]
+    }
+   }
+  },
+  "GET /componentmetadata/tags/{id}": {
+   "about": "Retrieve tag by ID",
+   "method": "GET",
+   "path": "/componentmetadata/tags/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "Tag ID to be retrieved"
+    }
+   }
+  },
+  "GET /data_feeds/columnNames/all": {
+   "about": "Get all column names",
+   "method": "GET",
+   "path": "/data_feeds/columnNames/all",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {}
+  },
+  "GET /data_feeds/columnPreset/{presetId}": {
+   "about": "Get a column preset by ID",
+   "method": "GET",
+   "path": "/data_feeds/columnPreset/{presetId}",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "presetId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The column preset ID"
+    }
+   }
+  },
+  "GET /data_feeds/columnPresets": {
+   "about": "Get column presets accessible by rsid",
+   "method": "GET",
+   "path": "/data_feeds/columnPresets",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID"
+    }
+   }
+  },
+  "GET /data_feeds/datafeed/requests": {
+   "about": "Gets datafeed requests for a report suite and feed ID. If no dates are provided, the API will return the latest datafeed requests.",
+   "method": "GET",
+   "path": "/data_feeds/datafeed/requests",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID"
+    },
+    "feedId": {
+     "in": "query",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    },
+    "startDate": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for Datafeed requests on or after the specified datetime"
+    },
+    "endDate": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for Datafeed requests on or before the specified datetime"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Maximum number of records to return. Max value allowed is 5000. Defaults to 500."
+    },
+    "offset": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of records to skip for pagination. Defaults to 0."
+    }
+   }
+  },
+  "GET /data_feeds/datafeed/{feedId}": {
+   "about": "Get datafeed by ID",
+   "method": "GET",
+   "path": "/data_feeds/datafeed/{feedId}",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    }
+   }
+  },
+  "GET /data_feeds/datafeeds": {
+   "about": "Gets datafeeds for a report suite",
+   "method": "GET",
+   "path": "/data_feeds/datafeeds",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID"
+    }
+   }
+  },
+  "GET /data_warehouse/report": {
+   "about": "Retrieves summarized information for data warehouse reports that match specified filters",
+   "method": "GET",
+   "path": "/data_warehouse/report",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "scheduledRequestUUID": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The ID for a data warehouse scheduled request. This is required."
+    },
+    "createdAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for reports created on or after the specified datetime."
+    },
+    "createdBefore": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for reports created on or before the specified datetime."
+    },
+    "updatedAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for reports updated on or after the specified datetime."
+    },
+    "updatedBefore": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for reports updated on or before the specified datetime."
+    },
+    "status": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Filters for reports based on specified status. Valid values are 'Completed', 'Canceled', 'Error - Failure To Send', 'Error - Processing', 'Created', 'Processing', and 'Pending'."
+    },
+    "sort": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Determines ordering of requests. Valid columns are 'createdDate', and 'updatedDate' and valid directions are 'asc' and 'desc' seperated by a colon."
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Max number of requests that will be returned."
+    }
+   }
+  },
+  "GET /data_warehouse/report/{UUID}": {
+   "about": "Retrieves a detailed data warehouse report for a scheduled request",
+   "method": "GET",
+   "path": "/data_warehouse/report/{UUID}",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report ID"
+    }
+   }
+  },
+  "GET /data_warehouse/scheduled": {
+   "about": "Retrieves summarized information data warehouse scheduled requests that match specified filters",
+   "method": "GET",
+   "path": "/data_warehouse/scheduled",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "A report suite identifier."
+    },
+    "createdAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for requests created on or after the specified datetime."
+    },
+    "createdBefore": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for requests created on or before the specified datetime."
+    },
+    "updatedAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for requests updated on or after the specified datetime."
+    },
+    "updatedBefore": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filters for requests updated on or before the specified datetime."
+    },
+    "status": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Filters for requests based on status. Valid values are: 'Scheduled', 'Completed', 'Canceled', and 'Error'."
+    },
+    "sort": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Determines ordering of requests. Valid columns are 'createdDate', and 'updatedDate' and valid directions are 'asc' and 'desc' seperated by a colon."
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Max number of requests that will be returned."
+    }
+   }
+  },
+  "GET /data_warehouse/scheduled/{UUID}": {
+   "about": "Retrieves a detailed data warehouse scheduled request",
+   "method": "GET",
+   "path": "/data_warehouse/scheduled/{UUID}",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The schedule request ID"
+    }
+   }
+  },
+  "GET /datarepair/v1/{reportSuiteId}/auth": {
+   "about": "Get Auth",
+   "method": "GET",
+   "path": "/datarepair/v1/{reportSuiteId}/auth",
+   "api": "Data Repair APIs",
+   "area": "datarepair",
+   "params": {
+    "reportSuiteId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /datarepair/v1/{reportSuiteId}/job": {
+   "about": "Get Jobs",
+   "method": "GET",
+   "path": "/datarepair/v1/{reportSuiteId}/job",
+   "api": "Data Repair APIs",
+   "area": "datarepair",
+   "params": {
+    "reportSuiteId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /datarepair/v1/{reportSuiteId}/job/{jobId}": {
+   "about": "Get Job",
+   "method": "GET",
+   "path": "/datarepair/v1/{reportSuiteId}/job/{jobId}",
+   "api": "Data Repair APIs",
+   "area": "datarepair",
+   "params": {
+    "reportSuiteId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "jobId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /datarepair/v1/{reportSuiteId}/serverCallEstimate": {
+   "about": "Get Server Call Estimate",
+   "method": "GET",
+   "path": "/datarepair/v1/{reportSuiteId}/serverCallEstimate",
+   "api": "Data Repair APIs",
+   "area": "datarepair",
+   "params": {
+    "reportSuiteId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "dateRangeStart": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "dateRangeEnd": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /datasources/account/{report_suite_id}": {
+   "about": "Retrieve all Data Sources accounts. Retrieves information for all Data Sources accounts associated with the given report suite.",
+   "method": "GET",
+   "path": "/datasources/account/{report_suite_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID to search for accounts"
+    }
+   }
+  },
+  "GET /datasources/account/{report_suite_id}/{data_source_id}": {
+   "about": "Retrieve a single Data Sources account. Retrieves information for a Data Sources account associated with the given report suite.",
+   "method": "GET",
+   "path": "/datasources/account/{report_suite_id}/{data_source_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with the account"
+    },
+    "data_source_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Data Source ID of the account to retrieve"
+    }
+   }
+  },
+  "GET /datasources/job/{report_suite_id}/{data_source_id}": {
+   "about": "Retrieve information for jobs uploaded to a Data Sources account.. Retrieves information for jobs uploaded to a Data Sources account associated with the given report suite. The results can be filtered by several criteria and are paginated at 100 entries per page.",
+   "method": "GET",
+   "path": "/datasources/job/{report_suite_id}/{data_source_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with the Data Sources account"
+    },
+    "data_source_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Data Source account ID associated with the search for jobs"
+    },
+    "status": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The status of jobs being searched"
+    },
+    "start_date": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "How far back to begin the search. Should be earlier than 'end_date'. Defaults to one month ago. Format: 'yyyy-mm-dd hh:mm:ss'"
+    },
+    "end_date": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "How far back to end the search. Should be more recent than 'start_date'. Defaults to today. Format: 'yyyy-mm-dd hh:mm:ss'"
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Which page of the results to retrieve. Page '1' is the first page. If this value exceeds the available pages, no results will be returned."
+    }
+   }
+  },
+  "GET /datasources/job/{report_suite_id}/{data_source_id}/{job_id}": {
+   "about": "Retrieve information for a specific job uploaded to a Data Sources account.. Retrieve information for a specific job uploaded to a Data Sources account for a given report suite. The Job is identified by its job ID.",
+   "method": "GET",
+   "path": "/datasources/job/{report_suite_id}/{data_source_id}/{job_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with the Data Sources account"
+    },
+    "data_source_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Data Source ID associated with the job"
+    },
+    "job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The job ID of the job to retrieve."
+    }
+   }
+  },
+  "GET /dateranges": {
+   "about": "Retrieve user's date ranges. This API allows users to store commonly used date ranges so that they can be reused throughout the product.",
+   "method": "GET",
+   "path": "/dateranges",
+   "api": "Analytics 2.0 APIs",
+   "area": "dateranges",
+   "params": {
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional dateranges not owned by user. The \"all\" option takes precedence over \"shared\"",
+     "enum": [
+      "all",
+      "shared",
+      "templates",
+      "curatedItem"
+     ]
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional date range metadata fields to include on response.",
+     "enum": [
+      "definition",
+      "ownerFullName",
+      "modified",
+      "approved",
+      "favorite",
+      "shares",
+      "tags",
+      "sharesFullName",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "filterByIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include date ranges in the specified list (comma-delimited list of IDs)"
+    },
+    "newDefinition": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Use the new JSON def",
+     "default": false
+    },
+    "filterByModifiedAfter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include date ranges modified since this date (ISO8601 format)"
+    },
+    "curatedRsid": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Include the curatedItem status for given Rsid"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /dateranges/{id}": {
+   "about": "Retrieve configuration for a date range",
+   "method": "GET",
+   "path": "/dateranges/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "dateranges",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The DateRange id for which to retrieve information"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional date range metadata fields to include on response.",
+     "enum": [
+      "definition",
+      "ownerFullName",
+      "modified",
+      "approved",
+      "favorite",
+      "shares",
+      "tags",
+      "sharesFullName",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore"
+     ]
+    },
+    "newDefinition": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Use the new JSON def",
+     "default": false
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   }
+  },
+  "GET /dimensions": {
+   "about": "Retrieve dimensions for a report suite",
+   "method": "GET",
+   "path": "/dimensions",
+   "api": "Analytics 2.0 APIs",
+   "area": "dimensions",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "A report suite ID"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "segmentable": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Only include dimensions that are valid within a segment.",
+     "enum": [
+      "true"
+     ]
+    },
+    "reportable": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Only include dimensions that are valid within a report.",
+     "enum": [
+      "true"
+     ]
+    },
+    "classifiable": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Only include classifiable dimensions.",
+     "default": false
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Add extra metadata to items (comma-delimited list)",
+     "enum": [
+      "tags",
+      "allowedForReporting",
+      "attributionModel",
+      "categories",
+      "allocationType",
+      "expirationType",
+      "expirationCustomDays",
+      "dataType",
+      "bindingEvents",
+      "merchandisingSyntax"
+     ]
+    }
+   }
+  },
+  "GET /dimensions/{id}": {
+   "about": "Retrieve a dimension by ID",
+   "method": "GET",
+   "path": "/dimensions/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "dimensions",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The dimension ID. For example a valid id is a value like 'evar1'"
+    },
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID."
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The locale to use for returning system named dimensions.",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Add extra metadata to items (comma-delimited list)",
+     "enum": [
+      "tags",
+      "allowedForReporting",
+      "attributionModel",
+      "categories",
+      "allocationType",
+      "expirationType",
+      "expirationCustomDays",
+      "dataType",
+      "bindingEvents",
+      "merchandisingSyntax"
+     ]
+    }
+   }
+  },
+  "GET /livestream/schema": {
+   "about": "Get the Adobe Analytics Livestream data schema. Livestream provides a stream of newline-delimited json records for consumption. This endpoint returns the json schema for a single json record in that stream.",
+   "method": "GET",
+   "path": "/livestream/schema",
+   "api": "Livestream APIs",
+   "area": "livestream",
+   "params": {}
+  },
+  "GET /mapping/dimensions/csv": {
+   "about": "Retrieve dimensions mappings as CSV file. Retrieve CSV file of dimensions mappings for specified *rsid* and *dataId*",
+   "method": "GET",
+   "path": "/mapping/dimensions/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    },
+    "dimensionIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to include dimensions mappings for only the specified comma-delimited list of dimension IDs"
+    }
+   },
+   "company_in_path": false,
+   "returns": "text/csv"
+  },
+  "GET /mapping/metrics/csv": {
+   "about": "Retrieve metrics mappings as CSV file. Retrieve metrics mappings for specified *rsid* and *dataId*",
+   "method": "GET",
+   "path": "/mapping/metrics/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    },
+    "metricIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to include metrics mappings for only the specified comma-delimited list of metric IDs"
+    }
+   },
+   "company_in_path": false,
+   "returns": "text/csv"
+  },
+  "GET /metrics": {
+   "about": "Retrieve metrics for a report suite. This returns the metrics list primarily for the Analytics product. The platform identity API Returns a list of all possible metrics for the supported systems.",
+   "method": "GET",
+   "path": "/metrics",
+   "api": "Analytics 2.0 APIs",
+   "area": "metrics",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "ID of desired report suite"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale that system named metrics should be returned in",
+     "default": "en_US"
+    },
+    "segmentable": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Filter the metrics by if they are valid in a segment.",
+     "default": false
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Add extra metadata to items (comma-delimited list)",
+     "enum": [
+      "tags",
+      "allowedForReporting",
+      "categories"
+     ]
+    }
+   }
+  },
+  "GET /metrics/{id}": {
+   "about": "Retrieve a metric by ID",
+   "method": "GET",
+   "path": "/metrics/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "metrics",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The id of the metric for which to retrieve info. Note ids are values like pageviews, not metrics/pageviews"
+    },
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "ID of desired report suite"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale that system named metrics should be returned in",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Add extra metadata to items (comma-delimited list)",
+     "enum": [
+      "tags",
+      "allowedForReporting",
+      "categories"
+     ]
+    }
+   }
+  },
+  "GET /projects": {
+   "about": "Retrieve user's projects. This Returns the projects list primarily for the Analytics product.",
+   "method": "GET",
+   "path": "/projects",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional projects not owned by user. The \"all\" option takes precedence over \"shared\". If neither guided, or project is included, both types are returned",
+     "enum": [
+      "all",
+      "shared"
+     ]
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional project metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "shares",
+      "tags",
+      "accessLevel",
+      "modified",
+      "externalReferences",
+      "definition"
+     ]
+    },
+    "filterByIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include projects in the specified list (comma-delimited list of IDs)"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "pagination": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "return paginated results",
+     "enum": [
+      "true",
+      "false"
+     ],
+     "default": "false"
+    },
+    "ownerId": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Filter list to only include projects owned by the specified loginId"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /projects/bulk/status": {
+   "about": "Retrieve bulk migration projects status. Retrieve statuses for specified project IDs",
+   "method": "GET",
+   "path": "/projects/bulk/status",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {},
+   "company_in_path": false
+  },
+  "GET /projects/{id}": {
+   "about": "Retrieve project configuration",
+   "method": "GET",
+   "path": "/projects/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Project id for which to retrieve information"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional project metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "shares",
+      "tags",
+      "accessLevel",
+      "modified",
+      "externalReferences",
+      "definition"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   }
+  },
+  "GET /projects/{projectId}/summary": {
+   "about": "Retrieve project summary. Retrieve summary for specified project ID",
+   "method": "GET",
+   "path": "/projects/{projectId}/summary",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "projectId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The project ID to be moved to CJA"
+    }
+   },
+   "company_in_path": false
+  },
+  "GET /reports/topItems": {
+   "about": "Retrieve top items report. Get the top X items (based on paging restriction) for the specified dimension and rsid. Defaults to last 90 days.",
+   "method": "GET",
+   "path": "/reports/topItems",
+   "api": "Analytics 2.0 APIs",
+   "area": "reports",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "ID of desired report suite ie. myrsid"
+    },
+    "dimension": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Dimension to run the report against. Example: 'variables/page'"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale that system named metrics should be returned in",
+     "default": "en_US"
+    },
+    "dateRange": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Format: YYYY-MM-DD/YYYY-MM-DD"
+    },
+    "search-clause": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "General search string; wrap with single quotes. Example: 'PageABC'"
+    },
+    "startDate": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Format: YYYY-MM-DD"
+    },
+    "endDate": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Format: YYYY-MM-DD"
+    },
+    "searchAnd": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Search terms that will be AND-ed together. Space delimited."
+    },
+    "searchOr": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Search terms that will be OR-ed together. Space delimited."
+    },
+    "searchNot": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Search terms that will be treated as NOT including. Space delimited."
+    },
+    "searchPhrase": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "A full search phrase that will be searched for."
+    },
+    "lookupNoneValues": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Controls None values to be included",
+     "default": true
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /reportsuites/collections/suites": {
+   "about": "Retrieves many report suites using the given search criteria",
+   "method": "GET",
+   "path": "/reportsuites/collections/suites",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Number of results per page",
+     "default": "10"
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": "0"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional suite metadata fields to include on response",
+     "enum": [
+      "name",
+      "parentRsid",
+      "currency",
+      "calendarType",
+      "timezoneZoneinfo"
+     ]
+    },
+    "rsids": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include suites in this RSID list (comma-delimited)"
+    },
+    "rsidContains": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include suites whose rsid contains rsidContains."
+    }
+   }
+  },
+  "GET /reportsuites/collections/suites/{rsid}": {
+   "about": "Retrieves a single suite by ID",
+   "method": "GET",
+   "path": "/reportsuites/collections/suites/{rsid}",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional suite metadata fields to include on response",
+     "enum": [
+      "name",
+      "parentRsid",
+      "currency",
+      "calendarType",
+      "timezoneZoneinfo"
+     ]
+    },
+    "rsid": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /reportsuites/reportsuites/timezones": {
+   "about": "Get Timezones. Retrieves all supported timezones.",
+   "method": "GET",
+   "path": "/reportsuites/reportsuites/timezones",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {}
+  },
+  "GET /reportsuites/virtualreportsuites": {
+   "about": "Retrieves many virtual report suites using the given search criteria",
+   "method": "GET",
+   "path": "/reportsuites/virtualreportsuites",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Number of results per page",
+     "default": "10"
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": "0"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional virtual report suite metadata fields to include on response",
+     "enum": [
+      "globalCompanyKey",
+      "parentRsid",
+      "parentRsidName",
+      "timezone",
+      "timezoneZoneinfo",
+      "currentTimezoneOffset",
+      "segmentList",
+      "description",
+      "modified",
+      "isDeleted",
+      "dataCurrentAsOf",
+      "compatibility",
+      "dataSchema",
+      "sessionDefinition",
+      "curatedComponents",
+      "type",
+      "backgroundSessionsEnabled"
+     ]
+    },
+    "filterByIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "filter list to only include specified virtual report suites"
+    },
+    "idContains": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include suites whose id contains idContains"
+    },
+    "segmentIds": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include virtual report suites that have a segment in this Comma-delimited list of segmentids"
+    }
+   }
+  },
+  "GET /reportsuites/virtualreportsuites/{id}": {
+   "about": "Retrieves a single virtual report suite by ID",
+   "method": "GET",
+   "path": "/reportsuites/virtualreportsuites/{id}",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional virtual report suite metadata fields to include on response",
+     "enum": [
+      "globalCompanyKey",
+      "parentRsid",
+      "parentRsidName",
+      "timezone",
+      "timezoneZoneinfo",
+      "currentTimezoneOffset",
+      "segmentList",
+      "description",
+      "modified",
+      "isDeleted",
+      "dataCurrentAsOf",
+      "compatibility",
+      "dataSchema",
+      "sessionDefinition",
+      "curatedComponents",
+      "type",
+      "backgroundSessionsEnabled"
+     ]
+    },
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   }
+  },
+  "GET /segments": {
+   "about": "Retrieve all segments",
+   "method": "GET",
+   "path": "/segments",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "rsids": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include segments tied to specified RSID list (comma-delimited)"
+    },
+    "segmentFilter": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include segments in the specified list (comma-delimited list of IDs)"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "name": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include segments that contains the Name"
+    },
+    "tagNames": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include segments that contains one of the tags"
+    },
+    "filterByPublishedSegments": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Filter list to only include segments where the published field is set to one of the allowable values (all, true, false).",
+     "enum": [
+      "all",
+      "true",
+      "false"
+     ],
+     "default": "all"
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    },
+    "sortDirection": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Sort direction (ASC or DESC",
+     "default": "ASC"
+    },
+    "sortProperty": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Property to sort by (name, modified_date, id is currently allowed)",
+     "default": "id"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional segment metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "compatibility",
+      "definition",
+      "publishingStatus",
+      "definitionLastModified",
+      "categories"
+     ]
+    },
+    "includeType": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Include additional segments not owned by user. The \"all\" option takes precedence over \"shared\"",
+     "enum": [
+      "shared",
+      "all",
+      "templates"
+     ]
+    }
+   }
+  },
+  "GET /segments/{id}": {
+   "about": "Retrieve a segment by ID",
+   "method": "GET",
+   "path": "/segments/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The segment ID to retrieve"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale. Valid values include 'en_US', 'fr_FR', 'ja_JP', 'de_DE', 'es_ES', 'ko_KR', 'pt_BR', 'zh_CN', and 'zh_TW'.",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional segment metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "compatibility",
+      "definition",
+      "publishingStatus",
+      "definitionLastModified",
+      "categories"
+     ]
+    }
+   }
+  },
+  "GET /users": {
+   "about": "Retrieve users for current company. Retrieves a list of all users for the company designated by the auth token.",
+   "method": "GET",
+   "path": "/users",
+   "api": "Analytics 2.0 APIs",
+   "area": "users",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   }
+  },
+  "GET /users/me": {
+   "about": "Retrieve current user",
+   "method": "GET",
+   "path": "/users/me",
+   "api": "Analytics 2.0 APIs",
+   "area": "users",
+   "params": {}
+  },
+  "POST /annotations": {
+   "about": "Create new annotation",
+   "method": "POST",
+   "path": "/annotations",
+   "api": "Analytics 2.0 APIs",
+   "area": "annotations",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional annotation metadata fields to include on response.",
+     "enum": [
+      "name",
+      "description",
+      "dateRange",
+      "color",
+      "applyToAllReports",
+      "scope",
+      "createdDate",
+      "modifiedDate",
+      "modifiedById",
+      "owner",
+      "companyId",
+      "rsid",
+      "approved",
+      "favorite",
+      "shares",
+      "sharesFullName",
+      "tags",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore",
+      "ownerFullName",
+      "reportSuiteName"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "dateRange": "string",
+    "color": "string: STANDARD1|STANDARD2|STANDARD3|STANDARD4|STANDARD5|STANDARD6|STANDARD7|STANDARD8|STANDARD9",
+    "applyToAllReports": "boolean",
+    "scope": {
+     "metrics": "array",
+     "filters": "array"
+    },
+    "createdDate": "string",
+    "modifiedDate": "string",
+    "modifiedById": "string",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object",
+    "systemUserOwned": "boolean",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "companyId": "integer",
+    "reportSuiteName": "string",
+    "rsid": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /calculatedmetrics": {
+   "about": "Create a new calculated metric. Creates a new calculated metric. The following attributes are available when creating a calculated metric: IMPORTANT: Required Fields: name, definition, rsid Optional fields: description Example definition for use in testing API below (\"Visits per visitor\"): ```json \"definition\": { \"formula\": { \"func\": \"divide\", \"col1\": { \"func\": \"metric\", \"name\": \"metrics/visits\", \"description\": \"Visits\" }, \"col2\": { \"func\": \"metric\", \"name\": \"metrics/visitors\", \"description\":…",
+   "method": "POST",
+   "path": "/calculatedmetrics",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional calculated metric metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "definition",
+      "compatibility",
+      "categories"
+     ]
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "polarity": "string: positive|negative",
+    "precision": "integer",
+    "type": "string: CURRENCY|TIME|DECIMAL|PERCENT",
+    "definition*": "object",
+    "categories": [
+     "string"
+    ],
+    "tags": [
+     "object"
+    ],
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /calculatedmetrics/validate": {
+   "about": "Validate a calculated metric definition",
+   "method": "POST",
+   "path": "/calculatedmetrics/validate",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "migrating": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Include migration functions in validation",
+     "default": false
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "polarity": "string: positive|negative",
+    "precision": "integer",
+    "type": "string: CURRENCY|TIME|DECIMAL|PERCENT",
+    "definition*": "object",
+    "categories": [
+     "string"
+    ],
+    "tags": [
+     "object"
+    ],
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /classifications/job/export/{dataset_id}": {
+   "about": "Create export job for one dataset. Create export job for one dataset, the row limit should be less than 50,000",
+   "method": "POST",
+   "path": "/classifications/job/export/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The dataset id for creating API export job"
+    }
+   },
+   "body": {
+    "dataFormat": "string",
+    "encoding": "string",
+    "jobName": "string",
+    "listDelimiter": "string",
+    "rowLimit": "integer",
+    "offset": "integer",
+    "columns": [
+     "string"
+    ],
+    "keys": [
+     "string"
+    ],
+    "keyRegex": "string",
+    "exactMatch": "object",
+    "regexMatch": "object",
+    "dateFilterStart": "string",
+    "dateFilterEnd": "string",
+    "notifications": [
+     "object"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /classifications/job/import/commitApiJob/{api_job_id}": {
+   "about": "Commit API import job for processing",
+   "method": "POST",
+   "path": "/classifications/job/import/commitApiJob/{api_job_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "api_job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The API Job Id for uploading file"
+    }
+   },
+   "write": true
+  },
+  "POST /classifications/job/import/createApiJob/{dataset_id}": {
+   "about": "Create API import job entity on classification dataset. Create API import job entity on classification dataset, need to upload file after this API call",
+   "method": "POST",
+   "path": "/classifications/job/import/createApiJob/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The dataset id for creating import job"
+    }
+   },
+   "body": {
+    "dataFormat": "string",
+    "encoding": "string",
+    "jobName": "string",
+    "notifications": [
+     "object"
+    ],
+    "listDelimiter": "string",
+    "keyOptions": {
+     "byte_length": "integer",
+     "type": "string",
+     "overwrite": "boolean"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /classifications/job/import/json/{dataset_id}": {
+   "about": "Create API import job classification dataset with JSON format data. Create API import job classification dataset with JSON format data, the JSON data size should be less than 50MB",
+   "method": "POST",
+   "path": "/classifications/job/import/json/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The dataset id for creating API import job"
+    }
+   },
+   "body": {
+    "dataFormat": "string",
+    "encoding": "string",
+    "jobName": "string",
+    "notifications": [
+     "object"
+    ],
+    "listDelimiter": "string",
+    "keyOptions": {
+     "byte_length": "integer",
+     "type": "string",
+     "overwrite": "boolean"
+    },
+    "jobImportOption": {
+     "dataFormat": "string",
+     "encoding": "string",
+     "jobName": "string",
+     "fileBasename": "string",
+     "notifications": "array",
+     "statesWithQueuedNotifications": "array",
+     "listDelimiter": "string",
+     "pipelineTag": "string",
+     "source": "string",
+     "dataUri": "string",
+     "originalDataUri": "string",
+     "keyOptions": "object",
+     "notification_extras": "array"
+    },
+    "data": [
+     "object"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /classifications/job/import/uploadFile/{api_job_id}": {
+   "about": "Upload File for API import job. Upload File for one API import job, the file size limit is 50MB",
+   "method": "POST",
+   "path": "/classifications/job/import/uploadFile/{api_job_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "api_job_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The API Job Id for uploading file"
+    }
+   },
+   "body": {
+    "file": "the file's content"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "POST /cloud_locations/analytics/exportlocations/account": {
+   "about": "Create a new Cloud Locations Account",
+   "method": "POST",
+   "path": "/cloud_locations/analytics/exportlocations/account",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {},
+   "body": {
+    "type": "string",
+    "secret": "string",
+    "accountProperties": "object",
+    "name": "string",
+    "description": "string",
+    "sharedTo": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /cloud_locations/analytics/exportlocations/location": {
+   "about": "Create a new Cloud Location",
+   "method": "POST",
+   "path": "/cloud_locations/analytics/exportlocations/location",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {},
+   "body": {
+    "type": "string",
+    "accountUuid": "string",
+    "properties": "object",
+    "name": "string",
+    "description": "string",
+    "application": "string: TAXONOMIST|DATA_WAREHOUSE|DATA_FEED",
+    "applicationTag": "string",
+    "sharedTo": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /componentmetadata/shares": {
+   "about": "Share component with user. Note that only the following component types are currently supported: \"segment\", \"project\"There are three valid values for \"shareToType\":\"all\": Shares the component to all users in the organization. For this operation, \"shareToId\" is not required (ignored if sent)\"user\": Shares the component with a specific user. For this operation, \"shareToId\" (the loginId of the user to share to) is required.\"group\": Shares the component with an entire custom user group as defined…",
+   "method": "POST",
+   "path": "/componentmetadata/shares",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "shareId": "string",
+    "imsOrgId": "string",
+    "shareToId": "integer",
+    "shareToImsId": "string",
+    "shareToType": "string",
+    "shareFromImsId": "string",
+    "componentType": "string",
+    "componentId": "string",
+    "shareToDisplayName": "string",
+    "shareToLogin": "string",
+    "accessLevel": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /componentmetadata/shares/component/search": {
+   "about": "Create search for shared components",
+   "method": "POST",
+   "path": "/componentmetadata/shares/component/search",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional project metadata fields to include on response.",
+     "enum": [
+      "sharesFullName"
+     ]
+    },
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   },
+   "body": {
+    "componentType": "string",
+    "componentIds": [
+     "string"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /componentmetadata/tags": {
+   "about": "Create tags for current user company. Allows creation of a new tag and applies that new tag to the passed component",
+   "method": "POST",
+   "path": "/componentmetadata/tags",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {},
+   "body": [
+    {
+     "id": "integer",
+     "name": "string",
+     "description": "string",
+     "components": "array"
+    }
+   ],
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /componentmetadata/tags/component/search": {
+   "about": "Create search for component tags",
+   "method": "POST",
+   "path": "/componentmetadata/tags/component/search",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Number of results per page",
+     "default": 10
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": 0
+    }
+   },
+   "body": {
+    "componentType": "string",
+    "componentIds": [
+     "string"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /data_feeds/columnPreset": {
+   "about": "Create a new column preset",
+   "method": "POST",
+   "path": "/data_feeds/columnPreset",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID"
+    }
+   },
+   "body": {
+    "name*": "string",
+    "columnNames*": [
+     "object"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /data_feeds/datafeed": {
+   "about": "Create datafeed. **Required fields are:** - feedName: Name of the datafeed - rsid: Report suite String identifier - columnPreset: Column preset identifier - schedule.startDate: Start date of the schedule in ISO 8601 format - delivery.cloudLocationUUID: Cloud storage location UUID - delivery.notificationEmail: List of notification email addresses **Optional fields and defaults are:** - feedState: State of the datafeed [created, hold, active(default)] - dynamicLookups: Boolean to enable/disable…",
+   "method": "POST",
+   "path": "/data_feeds/datafeed",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {},
+   "body": {
+    "feedName*": "string",
+    "rsid*": "string",
+    "feedState": "string",
+    "columnPreset*": "integer",
+    "notes": "string",
+    "dynamicLookups": "boolean",
+    "replaceEscapedChars": "boolean",
+    "schedule*": {
+     "startDate": "string",
+     "endDate": "string",
+     "interval": "string",
+     "delay": "integer"
+    },
+    "packaging": {
+     "type": "string",
+     "chunkSize": "integer",
+     "compression": "string",
+     "manifest": "string",
+     "noDataManifest": "boolean"
+    },
+    "delivery*": {
+     "cloudLocationUUID": "string",
+     "notificationEmail": "array"
+    },
+    "lateHits": {
+     "enabled": "boolean",
+     "lookback": "integer"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /data_feeds/datafeed/requests/search": {
+   "about": "Gets datafeed requests. This endpoint allows searching for datafeed requests using various filtering criteria. The request body supports the following fields: - rsids **[Required]:** One or more report suite IDs to filter the search. - feedIds **[Required]**: One or more datafeed IDs to filter the search. - requestStates: Filter by request states [created, processing, completed]. - billingCustomerId: Filter by billing customer ID. - useUtc: Indicates whether the date filters should use UTC…",
+   "method": "POST",
+   "path": "/data_feeds/datafeed/requests/search",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {},
+   "body": {
+    "rsids": [
+     "string"
+    ],
+    "feedIds": [
+     "integer"
+    ],
+    "requestStates": [
+     "string"
+    ],
+    "limit": "integer",
+    "offset": "integer",
+    "sortOrder": "string",
+    "orderBy": "string",
+    "billingCustomerId": "integer",
+    "useUtc": "boolean",
+    "minRequestPeriodStartDate": "string",
+    "maxRequestPeriodStartDate": "string",
+    "minAttemptDate": "string",
+    "maxAttemptDate": "string",
+    "minCompletionDate": "string",
+    "maxCompletionDate": "string",
+    "minSubmittedDate": "string",
+    "maxSubmittedDate": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /data_feeds/datafeeds/search": {
+   "about": "Gets datafeeds for an array of report suite",
+   "method": "POST",
+   "path": "/data_feeds/datafeeds/search",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {},
+   "body": {
+    "rsids": [
+     "string"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /data_warehouse/scheduled": {
+   "about": "Create a data warehouse scheduled request. Creates a new scheduled Data Warehouse request. An example definition for testing the API is shown below. This creates a request that generates a single report. To use the example, replace 'request.rsid' with an rsid to which you have Data Warehouse access (shown as 'sistr2' in the example), and then add a valid 'exportLocationUUID' under delivery. ```json { \"schedule\": { \"periodSettings\": { \"frequency\": \"runOnceSetPeriod\" } }, \"request\": { \"name\":…",
+   "method": "POST",
+   "path": "/data_warehouse/scheduled",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {},
+   "body": {
+    "schedule": {
+     "scheduleAt": "string",
+     "periodSettings": "object",
+     "cancelSettings": "object"
+    },
+    "request": {
+     "name": "string",
+     "sharing": "object",
+     "outputFile": "object",
+     "reportParameters": "object",
+     "rsid": "string"
+    },
+    "delivery": {
+     "exportLocationUUID": "string",
+     "email": "object"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /datarepair/v1/{reportSuiteId}/job": {
+   "about": "Create Job",
+   "method": "POST",
+   "path": "/datarepair/v1/{reportSuiteId}/job",
+   "api": "Data Repair APIs",
+   "area": "datarepair",
+   "params": {
+    "reportSuiteId": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "validationToken": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "validateOnly": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "",
+     "default": false
+    },
+    "dateRangeStart": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": ""
+    },
+    "dateRangeEnd": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "body": {
+    "variables*": {
+     "activitymap": "object",
+     "campaign": "string",
+     "entrypage": "string",
+     "entrypageoriginal": "string",
+     "evar1": "string",
+     "evar2": "string",
+     "evar3": "string",
+     "geocity": "object",
+     "geocountry": "object",
+     "geodma": "object",
+     "geolatitude": "object",
+     "geolongitude": "object",
+     "georegion": "object",
+     "geozip": "object",
+     "ipaddress": "object",
+     "latitude": "object",
+     "latlon1": "object",
+     "latlon23": "object",
+     "latlon45": "object",
+     "longitude": "object",
+     "mobileaction": "object",
+     "mobileappid": "string",
+     "mobilecampaigncontent": "string",
+     "mobilecampaignmedium": "string",
+     "mobilecampaignname": "string",
+     "mobilecampaignsource": "string",
+     "mobilecampaignterm": "string",
+     "mobilemessagebuttonname": "string",
+     "mobilemessageid": "string",
+     "mobilemessagepushoptin": "object",
+     "mobilerelaunchcampaigncontent": "string",
+     "mobilerelaunchcampaignmedium": "string",
+     "mobilerelaunchcampaignsource": "string",
+     "mobilerelaunchcampaignterm": "string",
+     "mobilerelaunchcampaigntrackingcode": "string",
+     "page": "object",
+     "pageeventvar1": "object",
+     "pageeventvar2": "object",
+     "pageurl": "string",
+     "pageurlfirsthit": "string"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /datasources/account/{report_suite_id}": {
+   "about": "Create a Data Sources account. Creates a new Data Sources account associated with the given report suite.",
+   "method": "POST",
+   "path": "/datasources/account/{report_suite_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with this account"
+    },
+    "type": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The type of data associated with this account"
+    },
+    "name": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The name of the account"
+    },
+    "email": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The email address to receive notifications regarding this account"
+    }
+   },
+   "write": true
+  },
+  "POST /datasources/job/{report_suite_id}/{data_source_id}": {
+   "about": "Upload data to a Data Sources account.. Uploads a data file to a Data Sources account associated with the given report suite. The file must be formatted identically to files uploaded to Data Sources FTP accounts. A job is created, which can be queried later by its job ID. File validation will be performed at the time the job is processed, not upon upload.",
+   "method": "POST",
+   "path": "/datasources/job/{report_suite_id}/{data_source_id}",
+   "api": "Data Sources APIs",
+   "area": "datasources",
+   "params": {
+    "report_suite_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report suite ID associated with the Data Sources account"
+    },
+    "data_source_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Data Source ID of the account to receive the file"
+    }
+   },
+   "body": {
+    "file": "the file's content"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "POST /dateranges": {
+   "about": "Create a date range",
+   "method": "POST",
+   "path": "/dateranges",
+   "api": "Analytics 2.0 APIs",
+   "area": "dateranges",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional date range metadata fields to include on response.",
+     "enum": [
+      "definition",
+      "ownerFullName",
+      "modified",
+      "approved",
+      "favorite",
+      "shares",
+      "tags",
+      "sharesFullName",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore"
+     ]
+    },
+    "newDefinition": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Use the new JSON def",
+     "default": false
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "modified": "string",
+    "companyId": "integer",
+    "owner": "object",
+    "definition": "object",
+    "template": "boolean",
+    "createDate": "string",
+    "disabledDate": "string",
+    "alternateVariableNames": {
+     "name": "string",
+     "baseName": "string",
+     "curatedName": "string"
+    },
+    "curatedItem": "boolean",
+    "imsOrgId": "string",
+    "systemUserOwned": "boolean",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /mapping/dimensions/csv": {
+   "about": "Create dimensions mappings with CSV file. Upload CSV file of dimensions mappings to override existing mappings for specified *rsid* and *dataId*",
+   "method": "POST",
+   "path": "/mapping/dimensions/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "body": {
+    "file": "object"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "POST /mapping/metrics/csv": {
+   "about": "Create metrics mappings with CSV file. Upload CSV file of metrics mappings to override existing mappings for specified *rsid* and *dataId*",
+   "method": "POST",
+   "path": "/mapping/metrics/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "body": {
+    "file": "object"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "POST /marketingchannels": {
+   "about": "Retrieve marketing channels for report suites. Retrieves the marketing channel configurations for one or more report suites. This endpoint uses the POST method (not GET) so that a list of report suite IDs can be supplied in the request body; it does not create or modify marketing channels.",
+   "method": "POST",
+   "path": "/marketingchannels",
+   "api": "Marketing Channels API",
+   "area": "marketingchannels",
+   "params": {},
+   "body": {
+    "rsidList*": [
+     "string"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /projects": {
+   "about": "Create a project",
+   "method": "POST",
+   "path": "/projects",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional project metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "shares",
+      "tags",
+      "accessLevel",
+      "modified",
+      "externalReferences",
+      "definition"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "migratedIds": [
+     "string"
+    ],
+    "companyTemplate": "boolean",
+    "template": "boolean",
+    "type": "string: project|mobileScorecard",
+    "definition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "externalReferences": "object",
+    "accessLevel": "string",
+    "versionNotes": "string",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object",
+    "complexity": "object",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /projects/bulk/migrate": {
+   "about": "Create project migration. Create bulk project migration for specified project IDs",
+   "method": "POST",
+   "path": "/projects/bulk/migrate",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {},
+   "company_in_path": false,
+   "write": true
+  },
+  "POST /projects/validate": {
+   "about": "Creates a valid project definition",
+   "method": "POST",
+   "path": "/projects/validate",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "migratedIds": [
+     "string"
+    ],
+    "companyTemplate": "boolean",
+    "template": "boolean",
+    "type": "string: project|mobileScorecard",
+    "definition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "externalReferences": "object",
+    "accessLevel": "string",
+    "versionNotes": "string",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object",
+    "complexity": "object",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /reports": {
+   "about": "Create a report. For more information, see the [Reporting API guide](https://developer.adobe.com/analytics-apis/docs/2.0/guides/endpoints/reports/).",
+   "method": "POST",
+   "path": "/reports",
+   "api": "Analytics 2.0 APIs",
+   "area": "reports",
+   "params": {},
+   "body": {
+    "rsid": "string",
+    "dimension": "string",
+    "locale": {
+     "language": "string",
+     "script": "string",
+     "country": "string",
+     "variant": "string",
+     "extensionKeys": "array",
+     "unicodeLocaleAttributes": "array",
+     "unicodeLocaleKeys": "array",
+     "iso3Language": "string",
+     "iso3Country": "string",
+     "displayLanguage": "string",
+     "displayScript": "string",
+     "displayCountry": "string",
+     "displayVariant": "string",
+     "displayName": "string"
+    },
+    "globalFilters": [
+     "object"
+    ],
+    "search": {
+     "clause": "string",
+     "excludeItemIds": "array",
+     "itemIds": "array",
+     "includeSearchTotal": "boolean",
+     "empty": "boolean"
+    },
+    "settings": {
+     "limit": "integer",
+     "page": "integer",
+     "dimensionSort": "string",
+     "countRepeatInstances": "boolean",
+     "reflectRequest": "boolean",
+     "includeAnomalyDetection": "boolean",
+     "includeForecasting": "boolean",
+     "includePercentChange": "boolean",
+     "includeLatLong": "boolean",
+     "nonesBehavior": "string"
+    },
+    "statistics": {
+     "functions": "array",
+     "ignoreZeroes": "boolean"
+    },
+    "metricContainer": {
+     "metricFilters": "array",
+     "metrics": "array"
+    },
+    "rowContainer": {
+     "rowFilters": "array",
+     "rows": "array"
+    },
+    "anchorDate": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /reports/realtime": {
+   "about": "Create a realtime report. For more information, see the [Reporting API guide](https://developer.adobe.com/analytics-apis/docs/2.0/guides/endpoints/reports/).",
+   "method": "POST",
+   "path": "/reports/realtime",
+   "api": "Analytics 2.0 APIs",
+   "area": "reports",
+   "params": {},
+   "body": {
+    "rsid": "string",
+    "dimension": "string",
+    "locale": {
+     "language": "string",
+     "script": "string",
+     "country": "string",
+     "variant": "string",
+     "extensionKeys": "array",
+     "unicodeLocaleAttributes": "array",
+     "unicodeLocaleKeys": "array",
+     "iso3Language": "string",
+     "iso3Country": "string",
+     "displayLanguage": "string",
+     "displayScript": "string",
+     "displayCountry": "string",
+     "displayVariant": "string",
+     "displayName": "string"
+    },
+    "globalFilters": [
+     "object"
+    ],
+    "search": {
+     "clause": "string",
+     "excludeItemIds": "array",
+     "itemIds": "array",
+     "includeSearchTotal": "boolean",
+     "empty": "boolean"
+    },
+    "settings": {
+     "limit": "integer",
+     "page": "integer",
+     "dimensionSort": "string",
+     "countRepeatInstances": "boolean",
+     "reflectRequest": "boolean",
+     "includeAnomalyDetection": "boolean",
+     "includeForecasting": "boolean",
+     "includePercentChange": "boolean",
+     "includeLatLong": "boolean",
+     "nonesBehavior": "string"
+    },
+    "statistics": {
+     "functions": "array",
+     "ignoreZeroes": "boolean"
+    },
+    "metricContainer": {
+     "metricFilters": "array",
+     "metrics": "array"
+    },
+    "rowContainer": {
+     "rowFilters": "array",
+     "rows": "array"
+    },
+    "anchorDate": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /reportsuites/reportsuites/{rsid}": {
+   "about": "Creates a new report suite. Creates a new standard report suite. NOTE: The proposed RSID must begin with the prefix of the owning company.",
+   "method": "POST",
+   "path": "/reportsuites/reportsuites/{rsid}",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "rsid": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Report Suite ID to be created."
+    },
+    "copySettingsFromRsid": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "The Report Suite ID to copy settings from."
+    }
+   },
+   "body": {
+    "name": "string",
+    "hitsPerDay": "integer",
+    "timezone": "string",
+    "signUpDate": "string",
+    "baseUrl": "string",
+    "currencyCode": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /reportsuites/virtualreportsuites": {
+   "about": "Creates a new virtual report suite. Creates a virtual report suite. The following attributes are required when creating a virtual report suite: name, parentRsid, and segmentList",
+   "method": "POST",
+   "path": "/reportsuites/virtualreportsuites",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional virtual report suite metadata fields to include on response",
+     "enum": [
+      "globalCompanyKey",
+      "parentRsid",
+      "parentRsidName",
+      "timezone",
+      "timezoneZoneinfo",
+      "currentTimezoneOffset",
+      "segmentList",
+      "description",
+      "modified",
+      "isDeleted",
+      "dataCurrentAsOf",
+      "compatibility",
+      "dataSchema",
+      "sessionDefinition",
+      "curatedComponents",
+      "type",
+      "backgroundSessionsEnabled"
+     ]
+    }
+   },
+   "body": {
+    "internal": "boolean",
+    "dataSchema": "string: ExperienceCloudPlatform|Stitched|Cache|CacheAndMid",
+    "curatedComponents": [
+     "object"
+    ],
+    "backgroundSessionsEnabled": "boolean",
+    "timezone": "integer",
+    "siteTitle": "string",
+    "description": "string",
+    "type": "string",
+    "parentRsid": "string",
+    "globalCompanyKey": "string",
+    "reportSuiteName": "string",
+    "isDeleted": "boolean",
+    "currentTimezoneOffset": "number",
+    "curationEnabled": "boolean",
+    "modified": "string",
+    "id": "string",
+    "dataCurrentAsOf": "string",
+    "segmentList": [
+     "string"
+    ],
+    "owner": {
+     "id": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "parentRsidName": "string",
+    "rsid": "string",
+    "name": "string",
+    "timezoneZoneinfo": "string",
+    "sessionDefinition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "compatibility": {
+     "valid": "boolean",
+     "validator_version": "string",
+     "message": "string",
+     "supported_products": "array"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /reportsuites/virtualreportsuites/search": {
+   "about": "Retrieves many virtual report suites using the given search criteria",
+   "method": "POST",
+   "path": "/reportsuites/virtualreportsuites/search",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "limit": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Number of results per page",
+     "default": "10"
+    },
+    "page": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Page number (base 0 - first page is \"0\")",
+     "default": "0"
+    },
+    "expansion": {
+     "in": "",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional virtual report suite metadata fields to include on response",
+     "enum": [
+      "globalCompanyKey",
+      "parentRsid",
+      "parentRsidName",
+      "timezone",
+      "timezoneZoneinfo",
+      "currentTimezoneOffset",
+      "segmentList",
+      "description",
+      "modified",
+      "isDeleted",
+      "dataCurrentAsOf",
+      "compatibility",
+      "dataSchema",
+      "sessionDefinition",
+      "curatedComponents",
+      "type",
+      "backgroundSessionsEnabled"
+     ]
+    }
+   },
+   "body": {
+    "expansion": "string",
+    "filterByIds": "string",
+    "idContains": "string",
+    "segmentIds": "string"
+   },
+   "body_type": "application/x-www-form-urlencoded",
+   "body_required": false
+  },
+  "POST /reportsuites/virtualreportsuites/validate": {
+   "about": "Validates a virtual report suite",
+   "method": "POST",
+   "path": "/reportsuites/virtualreportsuites/validate",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {},
+   "body": {
+    "internal": "boolean",
+    "dataSchema": "string: ExperienceCloudPlatform|Stitched|Cache|CacheAndMid",
+    "curatedComponents": [
+     "object"
+    ],
+    "backgroundSessionsEnabled": "boolean",
+    "timezone": "integer",
+    "siteTitle": "string",
+    "description": "string",
+    "type": "string",
+    "parentRsid": "string",
+    "globalCompanyKey": "string",
+    "reportSuiteName": "string",
+    "isDeleted": "boolean",
+    "currentTimezoneOffset": "number",
+    "curationEnabled": "boolean",
+    "modified": "string",
+    "id": "string",
+    "dataCurrentAsOf": "string",
+    "segmentList": [
+     "string"
+    ],
+    "owner": {
+     "id": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "parentRsidName": "string",
+    "rsid": "string",
+    "name": "string",
+    "timezoneZoneinfo": "string",
+    "sessionDefinition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "compatibility": {
+     "valid": "boolean",
+     "validator_version": "string",
+     "message": "string",
+     "supported_products": "array"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "POST /segments": {
+   "about": "Create a segment",
+   "method": "POST",
+   "path": "/segments",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale. Valid values include 'en_US', 'fr_FR', 'ja_JP', 'de_DE', 'es_ES', 'ko_KR', 'pt_BR', 'zh_CN', and 'zh_TW'.",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional segment metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "compatibility",
+      "definition",
+      "publishingStatus",
+      "definitionLastModified",
+      "categories"
+     ]
+    }
+   },
+   "body": {
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "definition": {
+     "container": "object",
+     "func": "string",
+     "version": "array"
+    },
+    "compatibility": {
+     "valid": "boolean",
+     "message": "string",
+     "validator_version": "string",
+     "supported_products": "array",
+     "supported_schema": "array",
+     "supported_features": "array"
+    },
+    "definitionLastModified": "string",
+    "categories": [
+     "string"
+    ],
+    "siteTitle": "string",
+    "tags": [
+     "object"
+    ],
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "POST /segments/validate": {
+   "about": "Create validation for segment. Returns a segment validation for the segment contained in the post body of the report.",
+   "method": "POST",
+   "path": "/segments/validate",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "RSID to run the report against"
+    }
+   },
+   "body": "string",
+   "body_type": "application/json",
+   "body_required": true
+  },
+  "PUT /annotations/{id}": {
+   "about": "Update existing annotation",
+   "method": "PUT",
+   "path": "/annotations/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "annotations",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional annotation metadata fields to include on response.",
+     "enum": [
+      "name",
+      "description",
+      "dateRange",
+      "color",
+      "applyToAllReports",
+      "scope",
+      "createdDate",
+      "modifiedDate",
+      "modifiedById",
+      "owner",
+      "companyId",
+      "rsid",
+      "approved",
+      "favorite",
+      "shares",
+      "sharesFullName",
+      "tags",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore",
+      "ownerFullName",
+      "reportSuiteName"
+     ]
+    },
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Annotation ID to update"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "dateRange": "string",
+    "color": "string: STANDARD1|STANDARD2|STANDARD3|STANDARD4|STANDARD5|STANDARD6|STANDARD7|STANDARD8|STANDARD9",
+    "applyToAllReports": "boolean",
+    "scope": {
+     "metrics": "array",
+     "filters": "array"
+    },
+    "createdDate": "string",
+    "modifiedDate": "string",
+    "modifiedById": "string",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object",
+    "systemUserOwned": "boolean",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "companyId": "integer",
+    "reportSuiteName": "string",
+    "rsid": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /calculatedmetrics/{id}": {
+   "about": "Update an existing calculated metric. The following fields can be modified through this endpoint: name, description, definition, owner, rsid Example \"defintion\" for use in testing API below (\"Visits per visitor\"): \"definition\": { \"formula\": { \"func\": \"divide\", \"col1\": { \"func\": \"metric\", \"name\": \"metrics/visits\", \"description\": \"Visits\" }, \"col2\": { \"func\": \"metric\", \"name\": \"metrics/visitors\", \"description\": \"Unique Visitors\" } }, \"func\": \"calc-metric\", \"version\": [ 1, 0, 0 ] }Response will…",
+   "method": "PUT",
+   "path": "/calculatedmetrics/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "calculatedmetrics",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Calculated Metric ID to be updated"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional calculated metric metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "definition",
+      "compatibility",
+      "categories"
+     ]
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "polarity": "string: positive|negative",
+    "precision": "integer",
+    "type": "string: CURRENCY|TIME|DECIMAL|PERCENT",
+    "definition*": "object",
+    "categories": [
+     "string"
+    ],
+    "tags": [
+     "object"
+    ],
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /classifications/datasets/{dataset_id}": {
+   "about": "Save change on one classification dataset. Save change on one classification dataset by dataset id",
+   "method": "PUT",
+   "path": "/classifications/datasets/{dataset_id}",
+   "api": "Classification APIs",
+   "area": "classifications",
+   "params": {
+    "dataset_id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Classification Dataset ID"
+    }
+   },
+   "body": {
+    "owner": {
+     "name": "string",
+     "email": "string"
+    },
+    "subscriptions": [
+     "object"
+    ],
+    "default_encoding": "string: utf8|latin1",
+    "columns": [
+     "object"
+    ],
+    "dataset_id": "string",
+    "name": "string",
+    "description": "string",
+    "last_modified_date": "string",
+    "last_modified_by": "string",
+    "ims_org_id": "string",
+    "default_list_delimiter": "string",
+    "notifications": [
+     "object"
+    ]
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /cloud_locations/analytics/exportlocations/account/{UUID}": {
+   "about": "Update a specific Cloud Locations Account",
+   "method": "PUT",
+   "path": "/cloud_locations/analytics/exportlocations/account/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "body": {
+    "type": "string",
+    "secret": "string",
+    "accountProperties": "object",
+    "name": "string",
+    "description": "string",
+    "sharedTo": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /cloud_locations/analytics/exportlocations/location/{UUID}": {
+   "about": "Update a specific Cloud Location",
+   "method": "PUT",
+   "path": "/cloud_locations/analytics/exportlocations/location/{UUID}",
+   "api": "Cloud Locations APIs",
+   "area": "cloud-locations",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "body": {
+    "type": "string",
+    "accountUuid": "string",
+    "properties": "object",
+    "name": "string",
+    "description": "string",
+    "application": "string: TAXONOMIST|DATA_WAREHOUSE|DATA_FEED",
+    "applicationTag": "string",
+    "sharedTo": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /componentmetadata/shares": {
+   "about": "Update shared components with users. Warning: Deletes and overwrites all pre-existing shares for given components. Create one/many shares for one/many components at once. For each component object in the passed list, the given shares will replace the current set of shares for each component. For example, if one of the components was previously shared with additional users, and that share is not passed in here, it will no longer be shared with them.",
+   "method": "PUT",
+   "path": "/componentmetadata/shares",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    },
+    "useCache": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Use caching for faster requests",
+     "default": true
+    }
+   },
+   "body": [
+    {
+     "componentType": "string",
+     "componentId": "string",
+     "shares": "array"
+    }
+   ],
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /componentmetadata/tags/tagitems": {
+   "about": "Update tags for component. Warning: Deletes and overwrites all pre-existing associations. This endpoint allows many tags at once to be created/deleted. Any tags passed to this endpoint will become the *only* tags for that componentId (all other tags will be removed).",
+   "method": "PUT",
+   "path": "/componentmetadata/tags/tagitems",
+   "api": "Analytics 2.0 APIs",
+   "area": "componentmetadata",
+   "params": {},
+   "body": [
+    {
+     "componentType": "string",
+     "componentId": "string",
+     "tags": "array"
+    }
+   ],
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /data_feeds/datafeed/{feedId}": {
+   "about": "Update datafeed. This endpoint allows updating specific fields of an existing datafeed. **Fields that can be updated:** - columnPreset: Integer value representing the column preset. - notes: String field to add notes about the datafeed. - dynamicLookups: Boolean to enable/disable dynamic lookups. - replaceEscapedChars: Boolean to enable/disable replacing escaped characters. - schedule.endDate: String representing the end date of the datafeed. - schedule.delay: Integer representing the delay in…",
+   "method": "PUT",
+   "path": "/data_feeds/datafeed/{feedId}",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    }
+   },
+   "body": {
+    "columnPreset": "integer",
+    "notes": "string",
+    "dynamicLookups": "boolean",
+    "replaceEscapedChars": "boolean",
+    "metadata": {
+     "feedId": "integer",
+     "feedState": "string"
+    },
+    "schedule": {
+     "startDate": "string",
+     "endDate": "string",
+     "interval": "string",
+     "delay": "integer"
+    },
+    "packaging": {
+     "type": "string",
+     "chunkSize": "integer",
+     "compression": "string",
+     "manifest": "string",
+     "noDataManifest": "boolean"
+    },
+    "delivery": {
+     "cloudLocationUUID": "string",
+     "notificationEmail": "array"
+    },
+    "lateHits": {
+     "enabled": "boolean",
+     "lookback": "integer"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /data_feeds/datafeed/{feedId}/status": {
+   "about": "Update datafeed status",
+   "method": "PUT",
+   "path": "/data_feeds/datafeed/{feedId}/status",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    },
+    "status": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Valid values: active, canceled and hold"
+    }
+   },
+   "write": true
+  },
+  "PUT /data_feeds/datafeed/{feedId}/{requestId}/redo": {
+   "about": "Redo a datafeed by request ID. It first checks if a resend is possible, if not, it reprocesses the request.",
+   "method": "PUT",
+   "path": "/data_feeds/datafeed/{feedId}/{requestId}/redo",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    },
+    "requestId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The datafeed request ID"
+    }
+   },
+   "write": true
+  },
+  "PUT /data_feeds/datafeed/{feedId}/{requestId}/reprocess": {
+   "about": "Reprocess a datafeed by request ID",
+   "method": "PUT",
+   "path": "/data_feeds/datafeed/{feedId}/{requestId}/reprocess",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    },
+    "requestId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The datafeed request ID"
+    }
+   },
+   "write": true
+  },
+  "PUT /data_feeds/datafeed/{feedId}/{requestId}/resend": {
+   "about": "Resend a data feed by request ID",
+   "method": "PUT",
+   "path": "/data_feeds/datafeed/{feedId}/{requestId}/resend",
+   "api": "Data Feeds APIs",
+   "area": "data-feeds",
+   "params": {
+    "feedId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The feed ID"
+    },
+    "requestId": {
+     "in": "path",
+     "required": true,
+     "type": "integer",
+     "about": "The datafeed request ID"
+    }
+   },
+   "write": true
+  },
+  "PUT /data_warehouse/report/{UUID}": {
+   "about": "Updates a data warehouse report. Updates an existing scheduled Data Warehouse request.",
+   "method": "PUT",
+   "path": "/data_warehouse/report/{UUID}",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The report ID"
+    }
+   },
+   "body": {
+    "metadata": {
+     "status": "string"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /data_warehouse/scheduled/{UUID}": {
+   "about": "Updates a data warehouse scheduled request. Updates an existing scheduled Data Warehouse request. An example request body is shown below. This example cancels a request and all recent reports for the UUID, as specified as a path parameter. ```json { \"metadata\": { \"status\": \"cancelIncludeReports\" } } ```",
+   "method": "PUT",
+   "path": "/data_warehouse/scheduled/{UUID}",
+   "api": "Data Warehouse APIs",
+   "area": "data-warehouse",
+   "params": {
+    "UUID": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The schedule request ID"
+    }
+   },
+   "body": {
+    "schedule": {
+     "scheduleAt": "string",
+     "periodSettings": "object",
+     "cancelSettings": "object"
+    },
+    "request": {
+     "name": "string",
+     "sharing": "object",
+     "outputFile": "object",
+     "reportParameters": "object"
+    },
+    "delivery": {
+     "exportLocationUUID": "string",
+     "email": "object"
+    },
+    "metadata": {
+     "status": "string"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /dateranges/{id}": {
+   "about": "Update configuration for a date range",
+   "method": "PUT",
+   "path": "/dateranges/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "dateranges",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The DateRange id for which to retrieve information"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional date range metadata fields to include on response.",
+     "enum": [
+      "definition",
+      "ownerFullName",
+      "modified",
+      "approved",
+      "favorite",
+      "shares",
+      "tags",
+      "sharesFullName",
+      "usageSummary",
+      "usageSummaryWithRelevancyScore"
+     ]
+    },
+    "newDefinition": {
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "about": "Use the new JSON def",
+     "default": false
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "modified": "string",
+    "companyId": "integer",
+    "owner": "object",
+    "definition": "object",
+    "template": "boolean",
+    "createDate": "string",
+    "disabledDate": "string",
+    "alternateVariableNames": {
+     "name": "string",
+     "baseName": "string",
+     "curatedName": "string"
+    },
+    "curatedItem": "boolean",
+    "imsOrgId": "string",
+    "systemUserOwned": "boolean",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /mapping/dimensions/csv": {
+   "about": "Update dimensions mappings with CSV file. Update CSC file of dimensions mappings for specified *rsid* and *dataId*",
+   "method": "PUT",
+   "path": "/mapping/dimensions/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "body": {
+    "file": "object"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /mapping/metrics/csv": {
+   "about": "Update metrics mappings with CSV file. Update CSV file of metrics mappings for specified *rsid* and *dataId*",
+   "method": "PUT",
+   "path": "/mapping/metrics/csv",
+   "api": "Component Migration (to Customer Journey Analytics) APIs",
+   "area": "cja-migration",
+   "params": {
+    "rsid": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "*rsid* in Analytics"
+    },
+    "dataId": {
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "about": "Data ID in CJA"
+    }
+   },
+   "company_in_path": false,
+   "body": {
+    "file": "object"
+   },
+   "body_type": "multipart/form-data",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /projects/{id}": {
+   "about": "Update a project configuration",
+   "method": "PUT",
+   "path": "/projects/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "projects",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "The Project id for which to retrieve information"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional project metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "shares",
+      "tags",
+      "accessLevel",
+      "modified",
+      "externalReferences",
+      "definition"
+     ]
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale",
+     "default": "en_US"
+    }
+   },
+   "body": {
+    "id": "string",
+    "name": "string",
+    "description": "string",
+    "rsid": "string",
+    "reportSuiteName": "string",
+    "migratedIds": [
+     "string"
+    ],
+    "companyTemplate": "boolean",
+    "template": "boolean",
+    "type": "string: project|mobileScorecard",
+    "definition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "externalReferences": "object",
+    "accessLevel": "string",
+    "versionNotes": "string",
+    "tags": [
+     "object"
+    ],
+    "shares": [
+     "object"
+    ],
+    "approved": "boolean",
+    "favorite": "boolean",
+    "usageSummary": "object",
+    "complexity": "object",
+    "owner": {
+     "id*": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "siteTitle": "string",
+    "modified": "string",
+    "created": "string"
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /reportsuites/virtualreportsuites/{id}": {
+   "about": "Update configuration for a virtual report suite",
+   "method": "PUT",
+   "path": "/reportsuites/virtualreportsuites/{id}",
+   "api": "Report Suites APIs",
+   "area": "reportsuites",
+   "params": {
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional virtual report suite metadata fields to include on response",
+     "enum": [
+      "globalCompanyKey",
+      "parentRsid",
+      "parentRsidName",
+      "timezone",
+      "timezoneZoneinfo",
+      "currentTimezoneOffset",
+      "segmentList",
+      "description",
+      "modified",
+      "isDeleted",
+      "dataCurrentAsOf",
+      "compatibility",
+      "dataSchema",
+      "sessionDefinition",
+      "curatedComponents",
+      "type",
+      "backgroundSessionsEnabled"
+     ]
+    },
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": ""
+    }
+   },
+   "body": {
+    "internal": "boolean",
+    "dataSchema": "string: ExperienceCloudPlatform|Stitched|Cache|CacheAndMid",
+    "curatedComponents": [
+     "object"
+    ],
+    "backgroundSessionsEnabled": "boolean",
+    "timezone": "integer",
+    "siteTitle": "string",
+    "description": "string",
+    "type": "string",
+    "parentRsid": "string",
+    "globalCompanyKey": "string",
+    "reportSuiteName": "string",
+    "isDeleted": "boolean",
+    "currentTimezoneOffset": "number",
+    "curationEnabled": "boolean",
+    "modified": "string",
+    "id": "string",
+    "dataCurrentAsOf": "string",
+    "segmentList": [
+     "string"
+    ],
+    "owner": {
+     "id": "integer",
+     "name": "string",
+     "login": "string"
+    },
+    "parentRsidName": "string",
+    "rsid": "string",
+    "name": "string",
+    "timezoneZoneinfo": "string",
+    "sessionDefinition": {
+     "valueNode": "boolean",
+     "floatingPointNumber": "boolean",
+     "containerNode": "boolean",
+     "missingNode": "boolean",
+     "pojo": "boolean",
+     "integralNumber": "boolean",
+     "short": "boolean",
+     "int": "boolean",
+     "long": "boolean",
+     "double": "boolean",
+     "bigDecimal": "boolean",
+     "bigInteger": "boolean",
+     "textual": "boolean",
+     "binary": "boolean",
+     "float": "boolean",
+     "nodeType": "string: ARRAY|BINARY|BOOLEAN|MISSING|NULL|NUMBER|OBJECT|POJO|STRING",
+     "boolean": "boolean",
+     "number": "boolean",
+     "object": "boolean",
+     "array": "boolean",
+     "null": "boolean"
+    },
+    "compatibility": {
+     "valid": "boolean",
+     "validator_version": "string",
+     "message": "string",
+     "supported_products": "array"
+    }
+   },
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  },
+  "PUT /segments/{id}": {
+   "about": "Update a segment by ID",
+   "method": "PUT",
+   "path": "/segments/{id}",
+   "api": "Analytics 2.0 APIs",
+   "area": "segments",
+   "params": {
+    "id": {
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "about": "Segment ID to be updated"
+    },
+    "locale": {
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "about": "Locale. Valid values include 'en_US', 'fr_FR', 'ja_JP', 'de_DE', 'es_ES', 'ko_KR', 'pt_BR', 'zh_CN', and 'zh_TW'.",
+     "default": "en_US"
+    },
+    "expansion": {
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "about": "Comma-delimited list of additional segment metadata fields to include on response.",
+     "enum": [
+      "reportSuiteName",
+      "ownerFullName",
+      "modified",
+      "tags",
+      "compatibility",
+      "definition",
+      "publishingStatus",
+      "definitionLastModified",
+      "categories"
+     ]
+    }
+   },
+   "body": "object",
+   "body_type": "application/json",
+   "body_required": true,
+   "write": true
+  }
+ },
+ "source": "Adobe's OpenAPI specs of the Analytics 2.0 APIs (github.com/AdobeDocs/analytics-2.0-apis, static/*.json, read 2026-12-08): Analytics 2.0 APIs, Report Suites APIs, Marketing Channels API, Classification APIs, Data Feeds APIs, Data Warehouse APIs, Data Sources APIs, Data Repair APIs, Cloud Locations APIs, Component Migration (to Customer Journey Analytics) APIs, Livestream APIs."
+}

@@ -1,0 +1,11 @@
+/* Serif heading weights; must come after the section styles it overrides. */
+/* ---------- serif headings ---------- */
+.hero h1,.page-hero h1,.section-head h2,.split h2,.band h2,.tile h3,.process h3,.qs-card h3,.prose h1,.prose h2,.prose h3,
+.page-head h1,.auth-card h1,.plan h3,.dialog h4,.connect-empty h3,.guarantees h3{font-weight:500;letter-spacing:-.012em}
+.price .amt,.stat .v{font-weight:500;letter-spacing:-.02em}
+.brand{font-family:var(--f-text);font-weight:700;letter-spacing:-.03em}
+.faq summary{font-family:var(--f-text);font-weight:600;letter-spacing:-.005em}
+.card-head h2,.card-pad h2{font-family:var(--f-text);font-weight:600;letter-spacing:-.01em}
+.hero h1 .warm{font-style:italic}
+.toggle button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.btn-dark{background:var(--text);color:var(--bg)}
