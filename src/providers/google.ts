@@ -61,7 +61,8 @@ const adsBase = () => `https://googleads.googleapis.com/${config.google.adsApiVe
 function adsHeaders(token: string, loginCustomerId?: string): Record<string, string> {
   const h: Record<string, string> = {
     authorization: `Bearer ${token}`,
-    'developer-token': config.google.developerToken,
+    // Developer tokens were retired on 9 Sep 2026 (access now follows the Cloud project); sent only if still set.
+    ...(config.google.developerToken ? { 'developer-token': config.google.developerToken } : {}),
     'content-type': 'application/json',
   };
   if (loginCustomerId) h['login-customer-id'] = loginCustomerId;
