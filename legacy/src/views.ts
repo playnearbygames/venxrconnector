@@ -201,7 +201,7 @@ const GOOGLE_SPEC: PlatformSpec = {
   pitch:
     'Sign in with Google and allow Google Ads access. We find every account you can reach, including client accounts under manager (MCC) accounts. Your AI can read performance and, when you approve, create or edit campaigns, keywords and ads.',
   hint: 'Use the Google login that has access to your Google Ads accounts, and tick the <b>Google Ads</b> permission on the consent screen.',
-  missingEnv: 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_ADS_DEVELOPER_TOKEN',
+  missingEnv: 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET',
   accountWord: 'account',
   emptyAccounts:
     'No Google Ads accounts were found for this Google login. Make sure it has access in Google Ads, then click <b>Refresh accounts</b>.',

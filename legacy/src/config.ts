@@ -177,4 +177,4 @@ export const metaConfigured = () => Boolean(config.meta.appId && config.meta.app
 export const metaToolkitEnabled = () => existsSync(path.join(config.metaTools.dir, 'server.py'));
 export const googleToolkitEnabled = () => existsSync(path.join(config.googleTools.dir, 'server.py'));
 export const googleConfigured = () =>
-  Boolean(config.google.clientId && config.google.clientSecret && config.google.developerToken);
+  Boolean(config.google.clientId && config.google.clientSecret);

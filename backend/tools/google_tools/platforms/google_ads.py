@@ -96,7 +96,7 @@ def _log_ga_call(event: str, *, customer_id: str = "", login_customer_id: str = 
         "customer_id": customer_id or "-",
         # "" is a real, meaningful value here: no header was sent.
         "login_customer_id": login_customer_id or "(none)",
-        "developer_token": "configured" if GOOGLE_ADS_DEVELOPER_TOKEN else "missing",
+        "developer_token": "configured" if GOOGLE_ADS_DEVELOPER_TOKEN else "not used (retired by Google)",
         "client_lib": _GOOGLE_ADS_LIB_VERSION,
     }
     if rows is not None:
@@ -223,7 +223,7 @@ def _build_client_raw(refresh_token: str):
     """Build client without login_customer_id — used for MCC detection only."""
     logger.info("build_client_raw client_id=%r (len=%d)", GOOGLE_ADS_APP_ID, len(GOOGLE_ADS_APP_ID or ""))
     return GoogleAdsClient.load_from_dict({
-        "developer_token": GOOGLE_ADS_DEVELOPER_TOKEN,
+        **({"developer_token": GOOGLE_ADS_DEVELOPER_TOKEN} if GOOGLE_ADS_DEVELOPER_TOKEN else {}),  # optional since 9 Sep 2026
         "refresh_token": refresh_token,
         "client_id": GOOGLE_ADS_APP_ID,
         "client_secret": GOOGLE_ADS_APP_SECRET,
@@ -400,7 +400,7 @@ def _build_client(refresh_token: str, customer_id: str = None, login_customer_id
         )
 
     config = {
-        "developer_token": GOOGLE_ADS_DEVELOPER_TOKEN,
+        **({"developer_token": GOOGLE_ADS_DEVELOPER_TOKEN} if GOOGLE_ADS_DEVELOPER_TOKEN else {}),  # optional since 9 Sep 2026
         "refresh_token": refresh_token,
         "client_id": GOOGLE_ADS_APP_ID,
         "client_secret": GOOGLE_ADS_APP_SECRET,
