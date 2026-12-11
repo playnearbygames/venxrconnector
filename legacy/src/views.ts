@@ -165,7 +165,7 @@ const accountStatusBadge = (s: string) => {
 };
 
 interface PlatformSpec {
-  platform: 'meta' | 'google';
+  platform: 'meta' | 'google' | 'dv360';
   label: string;
   icon: string;
   title: string; // empty-state heading
@@ -205,6 +205,20 @@ const GOOGLE_SPEC: PlatformSpec = {
   accountWord: 'account',
   emptyAccounts:
     'No Google Ads accounts were found for this Google login. Make sure it has access in Google Ads, then click <b>Refresh accounts</b>.',
+};
+
+const DV360_SPEC: PlatformSpec = {
+  platform: 'dv360',
+  label: 'Display &amp; Video 360',
+  icon: 'search',
+  title: 'Connect Display &amp; Video 360',
+  pitch:
+    'Sign in with the Google account that has access to DV360. We list every advertiser across your partners. Your AI can read campaigns, insertion orders, line items and targeting, run performance reports and, when you approve, pause, activate or change line item budgets and bids.',
+  hint: 'Use the Google login that has DV360 access, and tick the <b>Display &amp; Video 360</b> and <b>reporting</b> permissions on the consent screen.',
+  missingEnv: 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET',
+  accountWord: 'advertiser',
+  emptyAccounts:
+    'No DV360 advertisers were found for this Google login. Make sure it has a DV360 user role on a partner or advertiser, then click <b>Refresh accounts</b>.',
 };
 
 function platformCard(spec: PlatformSpec, conn: Connection | undefined, configured: boolean) {
@@ -248,7 +262,7 @@ function platformCard(spec: PlatformSpec, conn: Connection | undefined, configur
   const plural = (n: number) => `${spec.accountWord}${n === 1 ? '' : 's'}`;
   const table = accounts.length
     ? `<div class="table-wrap"><table>
-        <thead><tr><th>${spec.platform === 'meta' ? 'Ad account' : 'Account'}</th><th class="hide-sm">ID</th><th>Currency</th><th>Status</th></tr></thead>
+        <thead><tr><th>${spec.platform === 'meta' ? 'Ad account' : spec.platform === 'dv360' ? 'Advertiser' : 'Account'}</th><th class="hide-sm">ID</th><th>Currency</th><th>Status</th></tr></thead>
         <tbody>${accounts
           .map(
             (a) =>
@@ -276,7 +290,42 @@ function platformCard(spec: PlatformSpec, conn: Connection | undefined, configur
     </div></div>`;
 }
 
-function linkCard(mcpUrl: string, connected: boolean) {
+/** One MCP server URL per connector: everything, or a single platform. */
+interface ConnectorChoice {
+  id: 'all' | 'meta' | 'google-ads' | 'dv360';
+  label: string;
+  blurb: string;
+}
+
+function connectorPicker(mcpUrl: string, choices: ConnectorChoice[]) {
+  const base = mcpUrl.replace(/\/mcp\/.*/, '/mcp');
+  const secret = mcpUrl.slice(base.length + 1);
+  const field = (id: string, label: string, hint: string, value: string, secretField: boolean) => `
+      <label${id.endsWith('server-all') ? ' style="margin-top:0"' : ''}>${label} <span class="faint" style="font-weight:500">${hint}</span></label>
+      <div class="copy-field">
+        <input${secretField ? ' class="secret"' : ''} id="${id}" type="text" readonly value="${esc(value)}" aria-label="${esc(label)}" onfocus="this.select()">
+        ${secretField ? `<button class="btn btn-ghost btn-sm" type="button" data-reveal><span class="label">Show</span></button>` : ''}
+        <button class="btn btn-sm" type="button" data-copy="#${id}">${icon('copy', 14)}<span class="label">Copy</span></button>
+      </div>`;
+  return `<div data-tabs style="margin-bottom:22px">
+      <div class="tabs" role="tablist" aria-label="Connector">
+        ${choices.map((c, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" aria-controls="conn-${c.id}">${c.label}</button>`).join('')}
+      </div>
+      ${choices
+        .map((c, i) => {
+          const server = c.id === 'all' ? base : `${base}/${c.id}`;
+          const link = c.id === 'all' ? mcpUrl : `${base}/${c.id}/${secret}`;
+          return `<div class="panel" role="tabpanel" id="conn-${c.id}" ${i === 0 ? '' : 'hidden'}>
+            <p class="small muted" style="margin:0 0 14px">${c.blurb}</p>
+            ${field(`mcp-server-${c.id}`, 'Server URL', 'for Claude, ChatGPT and other OAuth clients', server, false)}
+            ${field(`mcp-url-${c.id}`, 'Private link', 'for Cursor, Gemini CLI, n8n and scripts. Keep it secret.', link, true)}
+          </div>`;
+        })
+        .join('')}
+    </div>`;
+}
+
+function linkCard(mcpUrl: string, connected: boolean, choices: ConnectorChoice[]) {
   const url = esc(mcpUrl);
   const server = esc(mcpUrl.replace(/\/mcp\/.*/, '/mcp'));
   const brand = esc((process.env.COMPANY_NAME || 'venxr').toLowerCase());
@@ -285,7 +334,7 @@ function linkCard(mcpUrl: string, connected: boolean) {
       'claude',
       'Claude',
       `<ol><li>Open <b>claude.ai</b> (or Claude Desktop) → <b>Settings → Connectors</b> → <b>Add custom connector</b>.</li>
-        <li>Paste the <b>server URL</b> <code>${server}</code> and click <b>Connect</b>.</li>
+        <li>Paste the <b>server URL</b> of the connector you picked above (e.g. <code>${server}</code>) and click <b>Connect</b>. Add several to keep platforms separate.</li>
         <li>Log in and approve. In a chat, enable the connector from the tools menu.</li></ol>
         <p class="small muted" style="margin-top:12px">Claude Code (then run <code>/mcp</code> → Authenticate):</p><pre>claude mcp add --transport http ${brand}-ads ${server}</pre>`,
     ],
@@ -293,7 +342,7 @@ function linkCard(mcpUrl: string, connected: boolean) {
       'chatgpt',
       'ChatGPT',
       `<ol><li>Go to <b>Settings → Apps &amp; Connectors → Advanced</b> and turn on <b>Developer mode</b>.</li>
-        <li>Click <b>Create</b> and paste the server URL <code>${server}</code>.</li>
+        <li>Click <b>Create</b> and paste the server URL of the connector you picked above (e.g. <code>${server}</code>).</li>
         <li>Choose <b>OAuth</b> authentication, save, approve access, then pick it in a new chat.</li></ol>`,
     ],
     [
@@ -327,17 +376,7 @@ function linkCard(mcpUrl: string, connected: boolean) {
         <button class="btn btn-ghost btn-sm" title="Rotate private link">${icon('refresh', 14)} New private link</button></form>
     </div>
     <div class="card-body">
-      <label style="margin-top:0">Server URL <span class="faint" style="font-weight:500">for Claude, ChatGPT and other OAuth clients</span></label>
-      <div class="copy-field">
-        <input id="mcp-server" type="text" readonly value="${server}" aria-label="MCP server URL" onfocus="this.select()">
-        <button class="btn btn-sm" type="button" data-copy="#mcp-server">${icon('copy', 14)}<span class="label">Copy</span></button>
-      </div>
-      <label>Private link <span class="faint" style="font-weight:500">for Cursor, Gemini CLI, n8n and scripts. Keep it secret.</span></label>
-      <div class="copy-field" id="mcp-field">
-        <input class="secret" id="mcp-url" type="text" readonly value="${url}" aria-label="Your private MCP link" onfocus="this.select()">
-        <button class="btn btn-ghost btn-sm" type="button" data-reveal="#mcp-field"><span class="label">Show</span></button>
-        <button class="btn btn-sm" type="button" data-copy="#mcp-url">${icon('copy', 14)}<span class="label">Copy</span></button>
-      </div>
+      ${connectorPicker(mcpUrl, choices)}
       ${
         connected
           ? ''
@@ -480,16 +519,26 @@ export function dashboardPage(p: {
   /** Tool names from the Meta tools service, when it's enabled and reachable. */
   metaTools?: string[] | null;
   googleTools?: string[] | null;
+  dv360Enabled?: boolean;
+  dv360?: Connection | undefined;
+  dv360Tools?: string[];
   /** Pre-rendered plan usage and connected-apps cards. */
   planCard?: string;
   appsCard?: string;
 }) {
   const metaOk = Boolean(p.meta && p.meta.status === 'active');
   const googleOk = Boolean(p.googleEnabled && p.google && p.google.status === 'active');
-  const connected = metaOk || googleOk;
+  const dv360Ok = Boolean(p.dv360Enabled && p.dv360 && p.dv360.status === 'active');
+  const connected = metaOk || googleOk || dv360Ok;
   const used = p.usage.total > 0;
-  const platformsLabel = p.googleEnabled ? 'Meta or Google Ads' : 'Meta Ads';
-  const connectedLabel = [metaOk && 'Meta', googleOk && 'Google'].filter(Boolean).join(' + ');
+  const platformsLabel = p.googleEnabled ? (p.dv360Enabled ? 'Meta, Google Ads or DV360' : 'Meta or Google Ads') : 'Meta Ads';
+  const connectedLabel = [metaOk && 'Meta', googleOk && 'Google Ads', dv360Ok && 'DV360'].filter(Boolean).join(' + ');
+  const choices: ConnectorChoice[] = [
+    { id: 'all', label: 'All platforms', blurb: 'One connector with every platform you have connected.' },
+    { id: 'meta', label: 'Meta Ads', blurb: 'Only Meta (Facebook and Instagram) ads tools.' },
+    ...(p.googleEnabled ? [{ id: 'google-ads' as const, label: 'Google Ads', blurb: 'Only Google Ads tools.' }] : []),
+    ...(p.dv360Enabled ? [{ id: 'dv360' as const, label: 'DV360', blurb: 'Only Display &amp; Video 360 tools.' }] : []),
+  ];
   const prompts = p.googleEnabled ? [...META_PROMPTS.slice(0, 3), ...GOOGLE_PROMPTS] : META_PROMPTS;
   const tools = p.googleEnabled ? [TOOL_DOCS.meta, TOOL_DOCS.google] : [TOOL_DOCS.meta];
   const step = (n: number, title: string, sub: string, done: boolean, current: boolean) =>
@@ -510,7 +559,8 @@ export function dashboardPage(p: {
       <div class="col">
         ${platformCard(META_SPEC, p.meta, p.metaConfigured)}
         ${p.googleEnabled ? platformCard(GOOGLE_SPEC, p.google, p.googleConfigured) : ''}
-        ${linkCard(p.mcpUrl, connected)}
+        ${p.dv360Enabled ? platformCard(DV360_SPEC, p.dv360, p.googleConfigured) : ''}
+        ${linkCard(p.mcpUrl, connected, choices)}
         ${usageCard(p.usage)}
       </div>
 
@@ -530,6 +580,7 @@ export function dashboardPage(p: {
           <div style="display:grid;gap:20px">${[
             p.metaTools?.length ? toolkitDoc(p.metaTools) : toolDoc(TOOL_DOCS.meta),
             ...(p.googleEnabled ? [p.googleTools?.length ? toolkitDoc(p.googleTools, 'Google Ads') : toolDoc(TOOL_DOCS.google)] : []),
+            ...(p.dv360Enabled && p.dv360Tools?.length ? [toolkitDoc(p.dv360Tools, 'DV360')] : []),
           ].join('<hr style="border:0;border-top:1px solid var(--border);margin:0">')}</div>
         </div>
 

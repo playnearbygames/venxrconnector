@@ -3,6 +3,15 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** First non-empty value among these env vars (trimmed: stray tabs/spaces in .env are common). */
+function envFirst(...names: string[]): string {
+  for (const n of names) {
+    const v = process.env[n]?.trim();
+    if (v) return v;
+  }
+  return '';
+}
+
 function required(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing required env var ${name} (see .env.example)`);
@@ -29,6 +38,8 @@ export const config = {
   encryptionKey: encryptionKey(),
   /** Google Ads is built but switched off until we're ready to launch it. */
   enableGoogle: process.env.ENABLE_GOOGLE === 'true',
+  /** Display & Video 360 connector. Uses the Google OAuth client, so it needs ENABLE_GOOGLE; set ENABLE_DV360=false to hide it. */
+  enableDv360: process.env.ENABLE_GOOGLE === 'true' && process.env.ENABLE_DV360 !== 'false',
   adminEmails: (process.env.ADMIN_EMAILS ?? '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
@@ -164,11 +175,17 @@ export const config = {
       process.env.PAYMENT_PROCESSOR ||
       (process.env.BILLING_PROVIDER === 'dodo' ? 'Dodo Payments' : process.env.BILLING_PROVIDER === 'revenuecat' ? 'RevenueCat' : 'Paddle'),
   },
+  /** Google Ads OAuth client. GOOGLE_ADS_APP_ID / GOOGLE_ADS_APP_SECRET win; GOOGLE_CLIENT_ID / _SECRET are the older names. */
   google: {
-    clientId: process.env.GOOGLE_CLIENT_ID ?? '',
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+    clientId: envFirst('GOOGLE_ADS_APP_ID', 'GOOGLE_CLIENT_ID'),
+    clientSecret: envFirst('GOOGLE_ADS_APP_SECRET', 'GOOGLE_CLIENT_SECRET'),
     developerToken: process.env.GOOGLE_ADS_DEVELOPER_TOKEN ?? '',
     adsApiVersion: process.env.GOOGLE_ADS_API_VERSION ?? 'v26',
+  },
+  /** DV360 OAuth client: DV360_APP_ID / DV360_APP_SECRET, or the Google Ads client when they're not set. */
+  dv360: {
+    clientId: envFirst('DV360_APP_ID', 'GOOGLE_ADS_APP_ID', 'GOOGLE_CLIENT_ID'),
+    clientSecret: envFirst('DV360_APP_SECRET', 'GOOGLE_ADS_APP_SECRET', 'GOOGLE_CLIENT_SECRET'),
   },
 };
 

@@ -32,7 +32,7 @@ const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '�
 const kpi = (label: string, value: string, hint = '', tone = '') =>
   `<div class="kpi ${tone}"><div class="l">${label}</div><div class="v">${value}</div>${hint ? `<div class="h">${hint}</div>` : ''}</div>`;
 const platformBadge = (p: string, status = 'active') =>
-  `<span class="badge ${status === 'active' ? 'ok' : 'danger'} plain">${p === 'meta' ? 'Meta' : p === 'google' ? 'Google' : esc(p)}${status === 'active' ? '' : ' · reconnect'}</span>`;
+  `<span class="badge ${status === 'active' ? 'ok' : 'danger'} plain">${p === 'meta' ? 'Meta' : p === 'google' ? 'Google' : p === 'dv360' ? 'DV360' : esc(p)}${status === 'active' ? '' : ' · reconnect'}</span>`;
 const planBadge = (plan: string, status?: string | null) => {
   const tone = plan === 'free' ? 'plain' : status === 'past_due' ? 'warn' : 'ok';
   return `<span class="badge ${tone}">${esc(PLANS[plan as PlanId]?.name ?? plan)}${status && status !== 'active' && plan !== 'free' ? ` · ${esc(status.replace('_', ' '))}` : ''}</span>`;
@@ -167,7 +167,7 @@ export function adminUsersPage(rows: AdminUserRow[], all: AdminUserRow[], f: Use
       <form class="filters" method="get" action="/admin/users">
         <input class="input" name="q" placeholder="Search email" value="${esc(f.q ?? '')}" aria-label="Search email">
         <select class="input" name="plan" aria-label="Plan">${opt('', 'Any plan', f.plan)}${(['free', 'starter', 'pro', 'agency'] as PlanId[]).map((p) => opt(p, PLANS[p].name, f.plan)).join('')}</select>
-        <select class="input" name="platform" aria-label="Platform">${opt('', 'Any platform', f.platform)}${opt('meta', 'Meta connected', f.platform)}${opt('google', 'Google connected', f.platform)}${opt('none', 'Nothing connected', f.platform)}</select>
+        <select class="input" name="platform" aria-label="Platform">${opt('', 'Any platform', f.platform)}${opt('meta', 'Meta connected', f.platform)}${opt('google', 'Google connected', f.platform)}${opt('dv360', 'DV360 connected', f.platform)}${opt('none', 'Nothing connected', f.platform)}</select>
         <select class="input" name="state" aria-label="State">${opt('', 'Any state', f.state)}${opt('active', 'Active in 30 days', f.state)}${opt('inactive', 'Inactive 30+ days', f.state)}${opt('near', 'Near limit (80%+)', f.state)}${opt('reconnect', 'Needs reconnect', f.state)}${opt('suspended', 'Suspended', f.state)}${opt('comp', 'Free (comp) plan', f.state)}</select>
         <select class="input" name="sort" aria-label="Sort">${opt('new', 'Newest', f.sort)}${opt('calls', 'Most calls this month', f.sort)}${opt('total', 'Most calls overall', f.sort)}${opt('last', 'Recently active', f.sort)}</select>
         <button class="btn btn-sm">Apply</button>${Object.values(f).some(Boolean) ? '<a class="btn btn-ghost btn-sm" href="/admin/users">Clear</a>' : ''}
@@ -291,7 +291,7 @@ export function adminUserPage(
       <div class="card"><div class="card-head"><h2>AI clients</h2></div><div class="card-body">
         ${d.clients.map((c) => hbar(esc(c.client), c.calls, clientMax)).join('') || '<p class="small muted">No calls.</p>'}</div></div>
       <div class="card"><div class="card-head"><h2>Ad accounts used</h2></div><div class="card-body">
-        ${d.accounts.map((a) => `<div class="row-item"><span class="mono small">${esc(a.account_id)}</span><span class="small muted">${a.platform === 'google' ? 'Google' : 'Meta'} · ${n(a.calls)}</span></div>`).join('') || '<p class="small muted">No account-specific calls.</p>'}</div></div>
+        ${d.accounts.map((a) => `<div class="row-item"><span class="mono small">${esc(a.account_id)}</span><span class="small muted">${a.platform === 'google' ? 'Google' : a.platform === 'dv360' ? 'DV360' : 'Meta'} · ${n(a.calls)}</span></div>`).join('') || '<p class="small muted">No account-specific calls.</p>'}</div></div>
       <div class="card"><div class="card-head"><h2>Access</h2></div><div class="card-body">
         <b class="small">OAuth apps</b>
         ${d.apps.map((a) => `<div class="row-item"><span class="small">${esc(a.client_name ?? 'MCP client')} ${a.active ? '' : '<span class="badge plain">revoked</span>'}<span class="faint"> · ${a.last_used_at ? timeAgo(a.last_used_at) : 'never used'}</span></span>${a.active && !locked ? actionForm(u.id, 'revoke_app', 'Revoke', { fields: `<input type="hidden" name="client_id" value="${esc(a.client_id)}">`, cls: 'btn-danger', confirm: `Revoke ${a.client_name ?? 'this app'} for ${u.email}?` }) : ''}</div>`).join('') || '<p class="small faint">None</p>'}
@@ -327,7 +327,7 @@ export function adminConnectionsPage(rows: Awaited<ReturnType<typeof import('./a
   </div>
   <div class="card">
     <div class="card-head"><form class="filters" method="get" action="/admin/connections">
-      <select class="input" name="platform" aria-label="Platform">${opt('', 'All platforms', f.platform)}${opt('meta', 'Meta', f.platform)}${opt('google', 'Google Ads', f.platform)}</select>
+      <select class="input" name="platform" aria-label="Platform">${opt('', 'All platforms', f.platform)}${opt('meta', 'Meta', f.platform)}${opt('google', 'Google Ads', f.platform)}${opt('dv360', 'DV360', f.platform)}</select>
       <select class="input" name="status" aria-label="Status">${opt('', 'Any status', f.status)}${opt('active', 'Active', f.status)}${opt('needs_reconnect', 'Needs reconnect', f.status)}${opt('expiring', 'Expiring soon', f.status)}</select>
       <button class="btn btn-sm">Apply</button></form><span class="small muted">${n(shown.length)} connections</span></div>
     <div class="table-wrap"><table class="admin-table">
@@ -359,7 +359,7 @@ export function adminUsagePage(d: Awaited<ReturnType<typeof import('./admin.js')
   </div>
   <div class="admin-grid three">
     <div class="card"><div class="card-head"><h2>By platform</h2></div><div class="card-body">
-      ${d.platforms.map((p) => hbar(p.platform === 'meta' ? 'Meta' : p.platform === 'google' ? 'Google Ads' : esc(p.platform), p.calls, platMax, ` <span class="faint">· ${p.users} users</span>`)).join('') || '<p class="small muted">No calls.</p>'}</div></div>
+      ${d.platforms.map((p) => hbar(p.platform === 'meta' ? 'Meta' : p.platform === 'google' ? 'Google Ads' : p.platform === 'dv360' ? 'DV360' : esc(p.platform), p.calls, platMax, ` <span class="faint">· ${p.users} users</span>`)).join('') || '<p class="small muted">No calls.</p>'}</div></div>
     <div class="card"><div class="card-head"><h2>By AI client</h2></div><div class="card-body">
       ${d.clients.slice(0, 8).map((c) => hbar(esc(c.client), c.calls, clientMax, ` <span class="faint">· ${pct(c.oauth, c.calls)} OAuth</span>`)).join('') || '<p class="small muted">No calls.</p>'}</div></div>
     <div class="card"><div class="card-head"><h2>By hour (UTC)</h2></div><div class="card-body">
@@ -368,7 +368,7 @@ export function adminUsagePage(d: Awaited<ReturnType<typeof import('./admin.js')
   </div>
   <div class="card"><div class="card-head"><h2>Tools</h2><a class="small" href="/admin/calls">Browse all calls</a></div><div class="table-wrap"><table class="admin-table">
     <thead><tr><th>Tool</th><th>Platform</th><th>Calls</th><th>Users</th><th>Errors</th><th>Error rate</th><th>Blocked</th><th>Avg ms</th><th>p95 ms</th></tr></thead><tbody>
-    ${d.tools.map((t) => `<tr><td class="ell"><a href="/admin/calls?tool=${encodeURIComponent(t.tool_name)}"><code>${esc(t.tool_name)}</code></a></td><td class="small">${t.platform === 'google' ? 'Google' : t.platform === 'meta' ? 'Meta' : '—'}</td>
+    ${d.tools.map((t) => `<tr><td class="ell"><a href="/admin/calls?tool=${encodeURIComponent(t.tool_name)}"><code>${esc(t.tool_name)}</code></a></td><td class="small">${t.platform === 'google' ? 'Google' : t.platform === 'dv360' ? 'DV360' : t.platform === 'meta' ? 'Meta' : '—'}</td>
       <td class="tnum">${n(t.calls)}</td><td class="tnum">${n(t.users)}</td><td class="tnum">${n(t.errors)}</td>
       <td class="tnum ${t.errors / Math.max(1, t.calls) > 0.1 ? '' : 'faint'}">${pct(t.errors, t.calls)}</td><td class="tnum">${n(t.blocked)}</td><td class="tnum small muted">${n(t.avg_ms)}</td><td class="tnum small muted">${t.p95 ?? '—'}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No calls</td></tr>'}
     </tbody></table></div></div>`;

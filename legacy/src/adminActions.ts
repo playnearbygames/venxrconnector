@@ -126,7 +126,7 @@ export async function runAdminAction(admin: User, targetId: string, action: Admi
       }
       case 'disconnect_platform': {
         const platform = input.platform;
-        if (platform !== 'meta' && platform !== 'google') throw new ActionError('Unknown platform.');
+        if (platform !== 'meta' && platform !== 'google' && platform !== 'dv360') throw new ActionError('Unknown platform.');
         const r = await q('delete from connections where user_id = $1 and platform = $2', [target.id, platform]);
         if (!r.rowCount) throw new ActionError('That platform is not connected.');
         details = { platform };

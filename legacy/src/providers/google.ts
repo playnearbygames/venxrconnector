@@ -2,15 +2,18 @@ import { config } from '../config.js';
 import { ProviderError, mapLimit, readJson } from './common.js';
 
 export const googleRedirectUri = () => `${config.baseUrl}/oauth/google/callback`;
+
+/** An OAuth client (Google Ads and DV360 may use different ones; a token must be refreshed by the client that issued it). */
+export type GoogleClient = { clientId: string; clientSecret: string };
 const SCOPES = ['openid', 'email', 'https://www.googleapis.com/auth/adwords'];
 
 // ---------------- OAuth ----------------
-export function googleAuthUrl(state: string): string {
+export function googleAuthUrl(state: string, scopes: string[] = SCOPES, client: GoogleClient = config.google): string {
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.searchParams.set('client_id', config.google.clientId);
+  u.searchParams.set('client_id', client.clientId);
   u.searchParams.set('redirect_uri', googleRedirectUri());
   u.searchParams.set('response_type', 'code');
-  u.searchParams.set('scope', SCOPES.join(' '));
+  u.searchParams.set('scope', scopes.join(' '));
   u.searchParams.set('access_type', 'offline'); // get a refresh token
   u.searchParams.set('prompt', 'consent'); // always return a refresh token, even on reconnect
   u.searchParams.set('include_granted_scopes', 'true');
@@ -18,11 +21,11 @@ export function googleAuthUrl(state: string): string {
   return u.toString();
 }
 
-async function tokenRequest(params: Record<string, string>) {
+async function tokenRequest(params: Record<string, string>, client: GoogleClient) {
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: config.google.clientId, client_secret: config.google.clientSecret, ...params }),
+    body: new URLSearchParams({ client_id: client.clientId, client_secret: client.clientSecret, ...params }),
     signal: AbortSignal.timeout(30_000),
   });
   const body = await readJson(res);
@@ -35,8 +38,8 @@ async function tokenRequest(params: Record<string, string>) {
   return body as { access_token: string; refresh_token?: string; expires_in: number; scope: string };
 }
 
-export async function googleExchangeCode(code: string) {
-  const t = await tokenRequest({ code, grant_type: 'authorization_code', redirect_uri: googleRedirectUri() });
+export async function googleExchangeCode(code: string, client: GoogleClient = config.google) {
+  const t = await tokenRequest({ code, grant_type: 'authorization_code', redirect_uri: googleRedirectUri() }, client);
   const info = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
     headers: { authorization: `Bearer ${t.access_token}` },
   }).then(readJson);
@@ -50,8 +53,8 @@ export async function googleExchangeCode(code: string) {
   };
 }
 
-export async function googleRefresh(refreshToken: string) {
-  const t = await tokenRequest({ refresh_token: refreshToken, grant_type: 'refresh_token' });
+export async function googleRefresh(refreshToken: string, client: GoogleClient = config.google) {
+  const t = await tokenRequest({ refresh_token: refreshToken, grant_type: 'refresh_token' }, client);
   return { accessToken: t.access_token, expiresAt: new Date(Date.now() + t.expires_in * 1000) };
 }
 

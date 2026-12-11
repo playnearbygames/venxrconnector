@@ -20,10 +20,10 @@ export async function callsThisMonth(userId: string): Promise<number> {
 
 // ---------------- Ad-account limit ----------------
 
-/** "act_123", "123", "123-456-7890" → digits only, so Meta and Google IDs compare cleanly. */
+/** "act_123", "123", "123-456-7890" → digits only, so Meta, Google Ads and DV360 IDs compare cleanly. */
 export const normaliseAccountId = (id: unknown) => String(id ?? '').replace(/^act_/i, '').replace(/\D/g, '');
 
-const ACCOUNT_ARG_KEYS = ['ad_account_id', 'account_id', 'customer_id', 'ad_account_ids', 'account_ids', 'customer_ids'];
+const ACCOUNT_ARG_KEYS = ['ad_account_id', 'account_id', 'customer_id', 'advertiser_id', 'ad_account_ids', 'account_ids', 'customer_ids', 'advertiser_ids'];
 
 /** Ad accounts a tool call names in its arguments (top level only; that's where both toolkits put them). */
 export function accountsInArgs(args: Record<string, unknown>): string[] {
@@ -39,7 +39,7 @@ export function accountsInArgs(args: Record<string, unknown>): string[] {
 }
 
 export interface AccountRow {
-  platform: 'meta' | 'google';
+  platform: 'meta' | 'google' | 'dv360';
   id: string;
   name: string;
   currency?: string;
@@ -50,12 +50,12 @@ export interface AccountRow {
 
 /**
  * All ad accounts across the user's connections, with which ones the AI may use.
- * If the user never chose, the first `plan.accounts` accounts are enabled (Meta first, then Google).
+ * If the user never chose, the first `plan.accounts` accounts are enabled (Meta first, then Google Ads, then DV360).
  */
 export async function accountsFor(userId: string, plan: Plan, conns?: Connection[]): Promise<AccountRow[]> {
   const connections = conns ?? (await listConnections(userId));
   const rows: AccountRow[] = [];
-  for (const platform of ['meta', 'google'] as const) {
+  for (const platform of ['meta', 'google', 'dv360'] as const) {
     const c = connections.find((x) => x.platform === platform);
     if (!c) continue;
     const chosen = Array.isArray((c.metadata as any).enabled_accounts) ? new Set<string>((c.metadata as any).enabled_accounts) : null;

@@ -34,7 +34,13 @@ const specs: Spec[] = [
     platform: 'google',
     dir: config.googleTools.dir,
     port: config.googleTools.port,
-    env: { GOOGLE_TOOLS_HOST: '127.0.0.1', GOOGLE_TOOLS_PORT: String(config.googleTools.port) },
+    // Same OAuth client as the Node side, so the helper can refresh the tokens our Google login issued.
+    env: {
+      GOOGLE_TOOLS_HOST: '127.0.0.1',
+      GOOGLE_TOOLS_PORT: String(config.googleTools.port),
+      GOOGLE_CLIENT_ID: config.google.clientId,
+      GOOGLE_CLIENT_SECRET: config.google.clientSecret,
+    },
     enabled: () => config.enableGoogle && googleToolkitEnabled(),
   },
 ];

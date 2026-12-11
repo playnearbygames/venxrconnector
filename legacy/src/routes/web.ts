@@ -7,6 +7,8 @@ import { query } from '../db.js';
 import { ProviderError } from '../providers/common.js';
 import { metaListAdAccounts } from '../providers/meta.js';
 import { googleListAccounts } from '../providers/google.js';
+import { dv360ListAccounts } from '../providers/dv360.js';
+import { DV360_TOOLS } from '../mcp/dv360Tools.js';
 import { googleAccessToken } from '../connections.js';
 import { upstreamTools } from '../mcp/metaUpstream.js';
 import {
@@ -196,10 +198,11 @@ export function webRouter() {
   // ================= Dashboard =================
   r.get('/dashboard', requireUser, async (req, res) => {
     const user = currentUser(res);
-    const [secret, meta, google, usage, tools, { plan, subscription }, used, apps] = await Promise.all([
+    const [secret, meta, google, dv360, usage, tools, { plan, subscription }, used, apps] = await Promise.all([
       getOrCreateMcpSecret(user.id),
       getConnection(user.id, 'meta'),
       config.enableGoogle ? getConnection(user.id, 'google') : null,
+      config.enableDv360 ? getConnection(user.id, 'dv360') : null,
       usageForUser(user.id),
       toolNames(),
       planFor(user.id),
@@ -222,6 +225,9 @@ export function webRouter() {
         googleConfigured: googleConfigured(),
         metaTools: tools.meta.length ? tools.meta : null,
         googleTools: tools.google.length ? tools.google : null,
+        dv360Enabled: config.enableDv360,
+        dv360: dv360 ?? undefined,
+        dv360Tools: DV360_TOOLS.map((t) => t.tool.name),
         planCard: planUsageCard(plan, used, accounts.filter((a) => a.enabled).length, subscription),
         appsCard: appsCard(apps),
       }),
@@ -236,12 +242,16 @@ export function webRouter() {
 
   r.post('/:platform/refresh-accounts', requireUser, async (req, res) => {
     const platform = req.params.platform;
-    if (platform !== 'meta' && !(platform === 'google' && config.enableGoogle)) return res.sendStatus(404);
+    if (platform !== 'meta' && !(platform === 'google' && config.enableGoogle) && !(platform === 'dv360' && config.enableDv360)) return res.sendStatus(404);
     const conn = await getConnection(currentUser(res).id, platform);
     if (!conn) return res.redirect('/dashboard');
     try {
       const adAccounts =
-        platform === 'meta' ? await metaListAdAccounts(decrypt(conn.access_token_enc)) : await googleListAccounts(await googleAccessToken(conn));
+        platform === 'meta'
+          ? await metaListAdAccounts(decrypt(conn.access_token_enc))
+          : platform === 'dv360'
+            ? await dv360ListAccounts(await googleAccessToken(conn))
+            : await googleListAccounts(await googleAccessToken(conn));
       await updateConnectionMetadata(conn.id, { ...conn.metadata, ad_accounts: adAccounts, accounts_synced_at: new Date().toISOString() });
       res.redirect('/dashboard?msg=' + encodeURIComponent(`Ad accounts refreshed: ${adAccounts.length} found`));
     } catch (err) {
@@ -252,9 +262,10 @@ export function webRouter() {
 
   r.post('/disconnect/:platform', requireUser, async (req, res) => {
     const platform = req.params.platform;
-    if (platform !== 'meta' && platform !== 'google') return res.sendStatus(404);
+    if (platform !== 'meta' && platform !== 'google' && platform !== 'dv360') return res.sendStatus(404);
     await deleteConnection(currentUser(res).id, platform);
-    res.redirect('/dashboard?msg=' + encodeURIComponent(`${platform === 'meta' ? 'Meta' : 'Google'} Ads disconnected`));
+    const label = platform === 'meta' ? 'Meta Ads' : platform === 'dv360' ? 'Display & Video 360' : 'Google Ads';
+    res.redirect('/dashboard?msg=' + encodeURIComponent(`${label} disconnected`));
   });
 
   // ---------- Accounts ----------
@@ -266,7 +277,7 @@ export function webRouter() {
       res,
       req,
       `Accounts · ${BRAND}`,
-      accountsPage({ plan, rows, metaConnected: conns.some((c) => c.platform === 'meta'), googleConnected: conns.some((c) => c.platform === 'google'), googleEnabled: config.enableGoogle }),
+      accountsPage({ plan, rows, metaConnected: conns.some((c) => c.platform === 'meta'), googleConnected: conns.some((c) => c.platform === 'google'), googleEnabled: config.enableGoogle, dv360Enabled: config.enableDv360 }),
       'accounts',
     );
   });
@@ -283,7 +294,7 @@ export function webRouter() {
 
   // ---------- Activity / call log ----------
   const filtersFrom = (q: Request['query']) => ({
-    platform: ['meta', 'google'].includes(String(q.platform)) ? String(q.platform) : undefined,
+    platform: ['meta', 'google', 'dv360'].includes(String(q.platform)) ? String(q.platform) : undefined,
     status: ['success', 'error', 'blocked'].includes(String(q.status)) ? String(q.status) : undefined,
     tool: typeof q.tool === 'string' && q.tool ? q.tool.slice(0, 120) : undefined,
     q: typeof q.q === 'string' && q.q.trim() ? q.q.trim().slice(0, 120) : undefined,

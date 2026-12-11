@@ -2,7 +2,7 @@ import { query, one } from './db.js';
 import { decrypt, encrypt, randomToken, sha256 } from './crypto.js';
 import { config } from './config.js';
 
-export type Platform = 'meta' | 'google';
+export type Platform = 'meta' | 'google' | 'dv360';
 
 export interface User {
   id: string;

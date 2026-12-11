@@ -4,13 +4,15 @@ import { randomToken, safeEqual } from '../crypto.js';
 import { type Platform, type User, upsertConnection } from '../repo.js';
 import { metaAuthUrl, metaExchangeCode, metaGetMe, metaListAdAccounts } from '../providers/meta.js';
 import { googleAuthUrl, googleExchangeCode, googleListAccounts } from '../providers/google.js';
+import { DV360_SCOPES, dv360ListAccounts } from '../providers/dv360.js';
 import { requireUser } from './web.js';
 
 const stateCookie = (p: Platform) => `oauth_state_${p}`;
 const back = (res: Response, key: 'msg' | 'err', text: string) => res.redirect(`/dashboard?${key}=${encodeURIComponent(text)}`);
 
 function begin(platform: Platform, res: Response, authUrl: (state: string) => string) {
-  const state = randomToken(24);
+  // DV360 shares Google's callback URL; the state prefix tells the callback which flow it is.
+  const state = platform === 'dv360' ? `dv360.${randomToken(24)}` : randomToken(24);
   res.cookie(stateCookie(platform), state, { httpOnly: true, sameSite: 'lax', secure: config.isProd, maxAge: 10 * 60 * 1000 });
   res.redirect(authUrl(state));
 }
@@ -80,7 +82,14 @@ export function oauthRouter() {
     begin('google', res, googleAuthUrl);
   });
 
+  r.get('/connect/dv360', requireUser, (_req, res) => {
+    if (!config.enableDv360) return back(res, 'err', 'Display & Video 360 is not enabled on this server');
+    if (!googleConfigured()) return back(res, 'err', 'Google sign-in is not configured on this server');
+    begin('dv360', res, (state) => googleAuthUrl(state, DV360_SCOPES, config.dv360));
+  });
+
   r.get('/oauth/google/callback', requireUser, async (req, res) => {
+    if (String(req.query.state ?? '').startsWith('dv360.')) return dv360Callback(req, res);
     const code = finish('google', req, res);
     if (!code) return;
     try {
@@ -113,6 +122,45 @@ export function oauthRouter() {
       back(res, 'err', `Could not connect Google: ${(err as Error).message}`);
     }
   });
+
+  async function dv360Callback(req: Request, res: Response) {
+    const code = finish('dv360', req, res);
+    if (!code) return;
+    try {
+      const t = await googleExchangeCode(code, config.dv360);
+      if (!t.scopes.includes('display-video'))
+        return back(res, 'err', 'Display & Video 360 access was not granted. Please tick the Display & Video 360 permission.');
+      let listError: string | null = null;
+      const accounts = await dv360ListAccounts(t.accessToken).catch((err) => {
+        console.warn('[oauth] dv360 advertiser listing failed', err);
+        listError = (err as Error).message;
+        return [];
+      });
+      await upsertConnection({
+        userId: (res.locals.user as User).id,
+        platform: 'dv360',
+        externalAccountId: t.sub,
+        externalAccountName: t.email,
+        accessToken: t.accessToken,
+        refreshToken: t.refreshToken,
+        expiresAt: t.expiresAt,
+        scopes: t.scopes,
+        metadata: { ad_accounts: accounts, accounts_synced_at: new Date().toISOString() },
+      });
+      back(
+        res,
+        accounts.length || !listError ? 'msg' : 'err',
+        accounts.length
+          ? `Display & Video 360 connected: ${accounts.length} advertiser${accounts.length === 1 ? '' : 's'} found`
+          : listError
+            ? `Display & Video 360 connected, but advertisers could not be listed: ${listError}`
+            : 'Display & Video 360 connected, but no advertisers were found for this Google login.',
+      );
+    } catch (err) {
+      console.error('[oauth] dv360', err);
+      back(res, 'err', `Could not connect Display & Video 360: ${(err as Error).message}`);
+    }
+  }
 
   return r;
 }

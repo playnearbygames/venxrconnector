@@ -4,7 +4,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult, typ
 import { z } from 'zod';
 import { config, googleToolkitEnabled, metaToolkitEnabled } from '../config.js';
 import { decrypt } from '../crypto.js';
-import { type Connection, type Platform, getConnection, markNeedsReconnect, recordToolCall } from '../repo.js';
+import { type Connection, type Platform, markNeedsReconnect, recordToolCall } from '../repo.js';
 import { ProviderError } from '../providers/common.js';
 import { metaGetCampaigns } from '../providers/meta.js';
 import { googleGetCampaigns } from '../providers/google.js';
@@ -12,25 +12,22 @@ import { googleAccessToken } from '../connections.js';
 import { planFor } from '../billing.js';
 import { accountsFor, accountsInArgs, callsThisMonth, normaliseAccountId, responseForLog, scrub } from '../usage.js';
 import { type HelperPlatform, UpstreamUnavailable, callUpstreamTool, upstreamTools } from './metaUpstream.js';
+import {
+  Blocked,
+  type LocalTool,
+  type McpContext,
+  type Product,
+  UserActionRequired,
+  dashboardUrl,
+  localTool,
+  pricingUrl,
+  requireConnection,
+  textResult,
+  withConnection,
+} from './common.js';
+import { DV360_TOOLS } from './dv360Tools.js';
 
-export interface McpContext {
-  userId: string;
-  authKind: 'link' | 'oauth';
-  /** mcp_tokens.id when the client used the private link / API token. */
-  tokenId: string | null;
-  /** oauth_tokens.id and the client's registered name when it connected over OAuth. */
-  oauthTokenId: string | null;
-  oauthClient: string | null;
-  userAgent: string | null;
-}
-
-/** Shown to the model when the user must do something (connect, reconnect, upgrade, enable an account). */
-class UserActionRequired extends Error {}
-/** Plan limit hit: the call is recorded as "blocked" and doesn't count against the quota. */
-class Blocked extends UserActionRequired {}
-
-const dashboardUrl = () => `${config.baseUrl}/dashboard`;
-const pricingUrl = () => `${config.baseUrl}/pricing`;
+export type { McpContext, Product } from './common.js';
 
 // ============================================================================
 // Tracking
@@ -43,8 +40,6 @@ function argsForLog(args: unknown): unknown {
   if (args && typeof args === 'object') return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, argsForLog(v)]));
   return args;
 }
-
-const textResult = (text: string, isError = false): CallToolResult => ({ ...(isError && { isError: true }), content: [{ type: 'text', text }] });
 
 type Outcome = { result: CallToolResult; error: string | null; upstreamCalls?: unknown[] | null } | { data: unknown };
 
@@ -121,7 +116,7 @@ async function hideDisabledAccounts(userId: string, result: CallToolResult): Pro
     return false;
   };
   const ownerOf = (o: Record<string, unknown>) => {
-    for (const k of ['account_id', 'customer_id', 'id']) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k];
+    for (const k of ['account_id', 'customer_id', 'advertiser_id', 'id']) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k];
     return undefined;
   };
   const walk = (node: unknown): unknown => {
@@ -188,27 +183,6 @@ async function enforcePlan(userId: string, accounts: string[]) {
 // Connections
 // ============================================================================
 
-async function requireConnection(userId: string, platform: Platform, label: string): Promise<Connection> {
-  const conn = await getConnection(userId, platform);
-  if (!conn) throw new UserActionRequired(`${label} is not connected for this user. Ask them to connect it at ${dashboardUrl()}`);
-  if (conn.status === 'needs_reconnect')
-    throw new UserActionRequired(`The ${label} connection has expired or was revoked. Ask the user to reconnect it at ${dashboardUrl()}`);
-  return conn;
-}
-
-/** Runs a provider call; if the provider says credentials are dead, flag the connection and tell the user. */
-async function withConnection<T>(conn: Connection, label: string, fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (err instanceof ProviderError && err.reconnect) {
-      await markNeedsReconnect(conn.id, err.message);
-      throw new UserActionRequired(`${err.message}\nThe ${label} connection needs to be reconnected at ${dashboardUrl()}`);
-    }
-    throw err;
-  }
-}
-
 async function metaToken(conn: Connection): Promise<string> {
   if (conn.token_expires_at && conn.token_expires_at.getTime() < Date.now()) {
     await markNeedsReconnect(conn.id, 'Meta token expired');
@@ -231,19 +205,6 @@ const PLATFORM_LABEL: Record<HelperPlatform, string> = { meta: 'Meta Ads', googl
 // ============================================================================
 // Built-in fallback tools (used when a tools helper is off or unreachable)
 // ============================================================================
-
-interface LocalTool {
-  tool: Tool;
-  platform: Platform;
-  schema: z.ZodObject;
-  run: (ctx: McpContext, args: any) => Promise<unknown>;
-}
-
-function localTool(name: string, platform: Platform, meta: { title: string; description: string }, shape: z.ZodRawShape, run: LocalTool['run']): LocalTool {
-  const schema = z.object(shape);
-  const { $schema: _ignored, ...inputSchema } = z.toJSONSchema(schema) as Record<string, unknown>;
-  return { platform, schema, run, tool: { name, ...meta, inputSchema: inputSchema as Tool['inputSchema'], annotations: { readOnlyHint: true, openWorldHint: true } } };
-}
 
 const META_CAMPAIGNS = localTool(
   'meta_get_campaigns',
@@ -311,38 +272,76 @@ const GOOGLE_CAMPAIGNS = localTool(
 
 type Upstream = { platform: HelperPlatform; tools: Tool[]; names: Set<string> };
 
-/** Tools come from the helpers when they're reachable; otherwise each platform falls back to its built-in tool. */
-async function catalog() {
+/** Which platforms a connector serves. */
+const SERVES: Record<Product, { meta: boolean; google: boolean; dv360: boolean }> = {
+  all: { meta: true, google: true, dv360: true },
+  meta: { meta: true, google: false, dv360: false },
+  'google-ads': { meta: false, google: true, dv360: false },
+  dv360: { meta: false, google: false, dv360: true },
+};
+
+/**
+ * The tools of one connector. Meta and Google Ads tools come from the helpers when they're reachable
+ * (otherwise each falls back to its built-in tool); DV360 tools run in this process.
+ */
+async function catalog(product: Product) {
+  const s = SERVES[product];
   const [meta, google] = await Promise.all([
-    metaToolkitEnabled() ? upstreamTools('meta') : null,
-    config.enableGoogle && googleToolkitEnabled() ? upstreamTools('google') : null,
+    s.meta && metaToolkitEnabled() ? upstreamTools('meta') : null,
+    s.google && config.enableGoogle && googleToolkitEnabled() ? upstreamTools('google') : null,
   ]);
   const upstreams: Upstream[] = [];
   if (meta) upstreams.push({ platform: 'meta', ...meta });
   if (google) upstreams.push({ platform: 'google', ...google });
-  const local: LocalTool[] = [...(meta ? [] : [META_CAMPAIGNS]), ...(config.enableGoogle && !google ? [GOOGLE_CAMPAIGNS] : [])];
+  const local: LocalTool[] = [
+    ...(s.meta && !meta ? [META_CAMPAIGNS] : []),
+    ...(s.google && config.enableGoogle && !google ? [GOOGLE_CAMPAIGNS] : []),
+    ...(s.dv360 && config.enableDv360 ? DV360_TOOLS : []),
+  ];
   return { upstreams, local };
 }
 
-const INSTRUCTIONS =
-  "Tools for the user's connected ad accounts (Meta: Facebook/Instagram; Google Ads when connected): list accounts, campaigns, " +
-  'ad sets / ad groups, ads, creatives, keywords and audiences; read performance insights; and create or update campaigns, ads and budgets. ' +
+const SAFETY =
   'Create/update/pause/remove tools change live ads and can spend money: always confirm the exact change with the user before calling one, ' +
   'and create new campaigns paused unless the user explicitly asks otherwise. If a tool says an account is not enabled or a limit was reached, ' +
   'tell the user exactly what it says; do not retry with another account.';
 
+const SCOPE: Record<Product, { name: string; about: string }> = {
+  all: {
+    name: 'venxr-ads',
+    about:
+      "Tools for the user's connected ad platforms (Meta: Facebook/Instagram, Google Ads and Display & Video 360, whichever are connected): list accounts, campaigns, " +
+      'ad sets / ad groups / insertion orders / line items, ads, creatives, keywords and audiences; read performance; and create or update campaigns, ads and budgets. ',
+  },
+  meta: {
+    name: 'venxr-meta-ads',
+    about: "Tools for the user's Meta (Facebook/Instagram) ad accounts: accounts, campaigns, ad sets, ads, creatives, audiences, insights, and campaign changes. ",
+  },
+  'google-ads': {
+    name: 'venxr-google-ads',
+    about: "Tools for the user's Google Ads accounts (including manager/MCC client accounts): campaigns, ad groups, ads, keywords, GAQL reports, and campaign changes. ",
+  },
+  dv360: {
+    name: 'venxr-dv360',
+    about:
+      "Tools for the user's Display & Video 360 (DV360) advertisers: partners, advertisers, campaigns, insertion orders, line items with targeting, creatives, " +
+      'YouTube ad groups, Bid Manager performance reports, and pausing/activating or changing line item budgets and bids. Start with dv360_list_advertisers. ',
+  },
+};
+
 export function buildMcpServer(ctx: McpContext): Server {
-  const server = new Server({ name: 'venxr-ads', version: '2.0.0' }, { capabilities: { tools: {} }, instructions: INSTRUCTIONS });
+  const scope = SCOPE[ctx.product];
+  const server = new Server({ name: scope.name, version: '2.1.0' }, { capabilities: { tools: {} }, instructions: scope.about + SAFETY });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const { upstreams, local } = await catalog();
+    const { upstreams, local } = await catalog(ctx.product);
     return { tools: [...upstreams.flatMap((u) => u.tools), ...local.map((t) => t.tool)] };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const name = req.params.name;
     const args = (req.params.arguments ?? {}) as Record<string, unknown>;
-    const { upstreams, local } = await catalog();
+    const { upstreams, local } = await catalog(ctx.product);
 
     const own = local.find((t) => t.tool.name === name);
     if (own) {
@@ -372,8 +371,13 @@ export function buildMcpServer(ctx: McpContext): Server {
       });
     }
 
-    if (name.startsWith('meta_') || name.startsWith('google_ads_'))
-      return textResult('That tool is temporarily unavailable. Try again in a minute.', true);
+    if (name.startsWith('meta_') || name.startsWith('google_ads_') || name.startsWith('dv360_'))
+      return textResult(
+        ctx.product === 'all'
+          ? 'That tool is temporarily unavailable. Try again in a minute.'
+          : `That tool is not part of this connector (${scope.name}) or is temporarily unavailable.`,
+        true,
+      );
     return textResult(`Unknown tool: ${name}`, true);
   });
 

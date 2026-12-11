@@ -27,7 +27,11 @@ const REQUEST_TTL_SEC = 30 * 60;
 export const MCP_SCOPE = 'ads';
 
 export const mcpResourceUrl = () => new URL(`${config.baseUrl}/mcp`);
-export const resourceMetadataUrl = () => `${config.baseUrl}/.well-known/oauth-protected-resource/mcp`;
+/** Protected-resource metadata URL (RFC 9728) for the all-in-one connector or one of /mcp/meta, /mcp/google-ads, /mcp/dv360. */
+export const resourceMetadataUrl = (product = 'all') =>
+  `${config.baseUrl}/.well-known/oauth-protected-resource/mcp${product === 'all' ? '' : `/${product}`}`;
+
+const PRODUCT_NAMES: Record<string, string> = { meta: 'Meta Ads', 'google-ads': 'Google Ads', dv360: 'Display & Video 360' };
 
 // ---------------- Clients ----------------
 const clientsStore: OAuthRegisteredClientsStore = {
@@ -171,6 +175,20 @@ export function oauthServerRouter() {
       serviceDocumentationUrl: new URL(`${config.baseUrl}/docs`),
     }),
   );
+  // Single-platform connectors: the resource is the connector's own URL, as RFC 9728 requires.
+  r.get('/.well-known/oauth-protected-resource/mcp/:product', (req, res) => {
+    const product = String(req.params.product);
+    if (!PRODUCT_NAMES[product]) return void res.sendStatus(404);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json({
+      resource: `${config.baseUrl}/mcp/${product}`,
+      authorization_servers: [new URL(config.baseUrl).href],
+      scopes_supported: [MCP_SCOPE],
+      bearer_methods_supported: ['header'],
+      resource_name: `${config.company.name} ${PRODUCT_NAMES[product]} MCP`,
+      resource_documentation: `${config.baseUrl}/docs`,
+    });
+  });
   // Some clients look for the resource metadata at the root path too.
   r.get('/.well-known/oauth-protected-resource', (_req, res) =>
     res.json({

@@ -48,7 +48,7 @@ export function appsCard(apps: { client_id: string; client_name: string | null; 
 }
 
 // ---------------- Accounts ----------------
-export function accountsPage(p: { plan: Plan; rows: AccountRow[]; metaConnected: boolean; googleConnected: boolean; googleEnabled: boolean }) {
+export function accountsPage(p: { plan: Plan; rows: AccountRow[]; metaConnected: boolean; googleConnected: boolean; googleEnabled: boolean; dv360Enabled?: boolean }) {
   const enabled = p.rows.filter((r) => r.enabled).length;
   const body = p.rows.length
     ? `<form method="post" action="/dashboard/accounts" id="acct-form">
@@ -60,7 +60,7 @@ export function accountsPage(p: { plan: Plan; rows: AccountRow[]; metaConnected:
             .map(
               (r) => `<tr><td><input type="checkbox" name="enabled" value="${esc(r.id)}" ${r.enabled ? 'checked' : ''} data-acct></td>
               <td><b>${esc(r.name)}</b>${r.business ? `<div class="small faint">${esc(r.business)}</div>` : ''}</td>
-              <td><span class="badge plain">${r.platform === 'meta' ? 'Meta' : 'Google'}</span></td>
+              <td><span class="badge plain">${r.platform === 'meta' ? 'Meta' : r.platform === 'dv360' ? 'DV360' : 'Google Ads'}</span></td>
               <td class="mono small muted hide-sm">${esc(r.id)}</td>
               <td class="small muted">${esc((r.status ?? '').toString().replace(/_/g, ' ').toLowerCase() || '—')}</td></tr>`,
             )
@@ -77,7 +77,7 @@ export function accountsPage(p: { plan: Plan; rows: AccountRow[]; metaConnected:
           boxes.forEach(b => b.addEventListener('change', sync)); sync(); })();
       </script>`
     : `<div class="card"><div class="connect-empty"><div class="icon-tile">${icon('plug', 24)}</div><h3>No ad accounts yet</h3>
-        <p class="muted">Connect Meta${p.googleEnabled ? ' or Google Ads' : ''} on the overview page, then choose which accounts the AI may use.</p>
+        <p class="muted">Connect Meta${p.googleEnabled ? (p.dv360Enabled ? ', Google Ads or DV360' : ' or Google Ads') : ''} on the overview page, then choose which accounts the AI may use.</p>
         <a class="btn" href="/dashboard">Go to overview</a></div></div>`;
   return `<div class="container" style="padding-bottom:40px">
     ${pageHead('Accounts', `Choose which ad accounts your AI may use. The ${p.plan.name} plan allows ${p.plan.accounts}.`)}
@@ -128,7 +128,7 @@ export function activityPage(p: {
       <div class="card-head">
         <form class="filters" method="get" action="${p.base}">
           <input class="input" name="q" placeholder="Search tool, error, account${p.admin ? ', email' : ''}" value="${esc(f.q ?? '')}">
-          <select class="input" name="platform">${opt('', 'All platforms', f.platform)}${opt('meta', 'Meta', f.platform)}${opt('google', 'Google Ads', f.platform)}</select>
+          <select class="input" name="platform">${opt('', 'All platforms', f.platform)}${opt('meta', 'Meta', f.platform)}${opt('google', 'Google Ads', f.platform)}${opt('dv360', 'DV360', f.platform)}</select>
           <select class="input" name="status">${opt('', 'Any status', f.status)}${opt('success', 'Success', f.status)}${opt('error', 'Error', f.status)}${opt('blocked', 'Blocked', f.status)}</select>
           <select class="input" name="tool">${opt('', 'All tools', f.tool)}${p.tools.map((t) => opt(t, t, f.tool)).join('')}</select>
           <button class="btn btn-sm">Filter</button>${Object.values(f).some(Boolean) ? `<a class="btn btn-ghost btn-sm" href="${p.base}">Clear</a>` : ''}
@@ -193,7 +193,7 @@ export function callDetailPage(c: CallDetail, back: string, admin = false) {
       </div>
       <aside class="col"><div class="card card-pad"><div class="kv">
         ${admin ? `<div>${icon('key', 14)}<span>User: <b>${esc(c.user_email ?? '—')}</b></span></div>` : ''}
-        <div>${icon('plug', 14)}<span>Platform: <b>${esc(c.platform === 'google' ? 'Google Ads' : c.platform === 'meta' ? 'Meta' : (c.platform ?? '—'))}</b></span></div>
+        <div>${icon('plug', 14)}<span>Platform: <b>${esc(c.platform === 'google' ? 'Google Ads' : c.platform === 'dv360' ? 'Display & Video 360' : c.platform === 'meta' ? 'Meta' : (c.platform ?? '—'))}</b></span></div>
         <div>${icon('megaphone', 14)}<span>Ad account: <b class="mono">${esc(c.account_id ?? '—')}</b></span></div>
         <div>${icon('chat', 14)}<span>Client: <b>${esc(whoCalled(c))}</b> via ${c.auth_kind === 'oauth' ? 'OAuth' : 'private link'}</span></div>
         <div>${icon('bolt', 14)}<span>Duration: <b>${c.duration_ms ?? '—'} ms</b></span></div>
